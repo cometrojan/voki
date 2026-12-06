@@ -443,7 +443,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 
 <script>
 {
-const APP_VER="14.4.2";
+const APP_VER="14.4.3";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1666,7 +1666,7 @@ window.__popoBack=()=>{try{
 /* 클라우드 콘텐츠 정보 (안드로이드 앱 안에서만) */
 function contentInfo(){try{return NATIVE&&NATIVE.contentInfo?JSON.parse(NATIVE.contentInfo()):null}catch(e){return null}}
 // 새 앱(APK)이 나오면 홈 맨 아래에 작게 알려줘요 (부모님용). 누르면 브라우저에서 voki.apk를 받아요
-const LATEST_APP="14.3.2",APK_URL="https://github.com/cometrojan/voki/raw/main/voki.apk";
+const LATEST_APP="14.4.3",APK_URL="https://github.com/cometrojan/voki/raw/main/voki.apk";
 const verLt=(a,b)=>{a=String(a).split(".").map(Number);b=String(b).split(".").map(Number);for(let i=0;i<3;i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x<y}return false};
 function checkAppUpd(){const ci=contentInfo(),el=$("#appUpd");if(!el)return;const need=!!(ci&&verLt(ci.shell||"0",LATEST_APP));el.hidden=!need;
   if(need){const a=$("#appUpdA");a.href=APK_URL;a.textContent="🔄 새 앱이 나왔어요 ("+LATEST_APP+", 지금 "+(ci.shell||"?")+") · 눌러서 설치"}}
