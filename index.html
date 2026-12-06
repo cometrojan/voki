@@ -214,6 +214,10 @@ body:not(.rep) #pronRow{display:none}
 .profbar[hidden]{display:none}
 .acrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:#f4f8ff;margin:6px 0}
 .acrow b{flex:1;font-size:18px}.acrow.cur{background:#e7f8ef}.acrow .acin{flex:1;min-width:120px}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vchip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.vchip .e{font-size:28px}.vchip b{font-family:"Jua",sans-serif;font-weight:400;font-size:18px}.vchip .mute{font-size:13px}
+.vchip.on{border-color:#3a86ff;background:#eef4ff;box-shadow:0 0 0 3px rgba(58,134,255,.25)}
 </style>
 </head>
 <body>
@@ -341,6 +345,12 @@ body:not(.rep) #pronRow{display:none}
   </details>
 
   
+
+  <details class="card" id="voiceCard" open>
+    <summary>🎙️ 목소리 고르기</summary>
+    <p class="mute" id="vHint" style="margin:4px 0 6px"></p>
+    <div class="vgrid" id="vList"></div>
+  </details>
 
   <details class="card" id="settings">
     <summary>⚙️ 설정</summary>
@@ -483,7 +493,7 @@ body:not(.rep) #pronRow{display:none}
 
 <script>
 {
-const APP_VER="15.0.2";
+const APP_VER="15.1";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -882,13 +892,30 @@ if(!NATIVE&&window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=
 let ttsSeq=0;const ttsWait={};
 window.__popoTTS=id=>{const f=ttsWait[id];if(f){delete ttsWait[id];f()}};
 function robots(fn){document.querySelectorAll(".robotslot .robot").forEach(fn)}
+/* 기본 목소리(성우) 고르기: 폰의 구글 음성 + 높낮이·빠르기로 만들어요. 프로필마다 따로 저장돼요 (S.set.voice) */
+const VOICE_PRESETS=[
+ {id:"default",e:"🤖",n:"기본 목소리",d:"지금까지 듣던 목소리",v:"",p:1.1,r:1},
+ {id:"girl",e:"👧",n:"귀여운 여자아이",d:"밝고 높은 목소리",v:"tpf,iob,sfg,female",p:1.55,r:1.0},
+ {id:"boy",e:"👦",n:"씩씩한 남자아이",d:"힘찬 소년 목소리",v:"iol,tpd,iom,male",p:1.45,r:1.05},
+ {id:"sister",e:"👩",n:"나긋한 누나",d:"부드럽고 차분하게",v:"sfg,tpc,iog,female",p:1.12,r:0.92},
+ {id:"teacher",e:"👩‍🏫",n:"친절한 선생님",d:"또박또박 천천히",v:"tpc,iog,sfg,female",p:1.0,r:0.88},
+ {id:"brother",e:"🧑",n:"든든한 형",d:"편안한 낮은 목소리",v:"tpd,iom,iol,male",p:1.0,r:0.97},
+ {id:"robot",e:"🦾",n:"로봇 토키",d:"묵직한 로봇 목소리",v:"iom,tpd,iol,male",p:0.65,r:0.9}];
+const voicePreset=()=>VOICE_PRESETS.find(v=>v.id===(S.set.voice||"default"))||VOICE_PRESETS[0];
+function renderVoices(){const el=$("#vList");if(!el)return;const cur=voicePreset().id;
+  el.innerHTML=VOICE_PRESETS.map(v=>`<button class="vchip${v.id===cur?" on":""}" data-v="${v.id}"><span class="e">${v.e}</span><b>${esc(v.n)}</b><span class="mute">${esc(v.d)}</span></button>`).join("");
+  $("#vHint").textContent=NATIVE&&typeof NATIVE.speakV!=="function"?"💡 목소리 고르기는 새 앱(14.2.1 이상)에서 돼요.":"누르면 바로 들어 보고 그 목소리로 바뀌어요."}
+document.addEventListener("click",e=>{const b=e.target.closest("#vList [data-v]");if(!b)return;S.set.voice=b.dataset.v;save();renderVoices();log("목소리 선택",{note:b.dataset.v});
+  stopSay();say("Hi, "+NAME()+"! Let's talk in English. You can do it!",0.85)});
 function say(text,rate=0.85,lang="en-US"){
   robots(r=>r.classList.add("talk"));
+  const vp=voicePreset();
   const p=NATIVE?new Promise(res=>{const id="t"+(++ttsSeq);let done=false;const fin=()=>{if(!done){done=true;res()}};
-    ttsWait[id]=fin;setTimeout(fin,8000);try{NATIVE.speak(String(text),lang,lang==="en-US"?rate:1,id)}catch(e){fin()}})
+    ttsWait[id]=fin;setTimeout(fin,8000);
+    try{if(lang==="en-US"&&vp.v&&typeof NATIVE.speakV==="function")NATIVE.speakV(String(text),rate*vp.r,vp.p,vp.v,id);else NATIVE.speak(String(text),lang,lang==="en-US"?rate:1,id)}catch(e){fin()}})
   :new Promise(res=>{
     if(!window.speechSynthesis)return res();
-    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;if(voice&&lang==="en-US")u.voice=voice;u.rate=lang==="en-US"?rate:1;u.pitch=1.1;
+    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;if(voice&&lang==="en-US")u.voice=voice;u.rate=lang==="en-US"?rate*vp.r:1;u.pitch=lang==="en-US"?vp.p:1.1;
       let done=false;const fin=()=>{if(!done){done=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,7000);speechSynthesis.speak(u)}catch(e){res()}
   });
   return p.then(()=>robots(r=>r.classList.remove("talk")));
@@ -1506,7 +1533,7 @@ async function playStory(){
 }
 
 // ⚙️ 한 번 누르면 부모님 메뉴(테스트 기록 보내기·콘텐츠 만들기·설정)가 열리고 닫혀요
-$("#gear").onclick=()=>{const a=$("#parentArea");a.hidden=!a.hidden;if(!a.hidden){try{renderMaker()}catch(e){}const lc=$("#logCard");if(lc)lc.open=true;a.scrollIntoView({behavior:"smooth"})}};
+$("#gear").onclick=()=>{const a=$("#parentArea");a.hidden=!a.hidden;if(!a.hidden){try{renderVoices()}catch(e){}try{renderMaker()}catch(e){}const lc=$("#logCard");if(lc)lc.open=true;a.scrollIntoView({behavior:"smooth"})}};
 $("#storyBtn").onclick=()=>openStory(todayStory());
 $("#stPlay").onclick=()=>playStory();
 $("#stRestart").onclick=()=>{if(!ST)return;ST.tok++;stopSay();ST.playing=false;ST.i=0;$("#stDone").textContent="";playStory()};
