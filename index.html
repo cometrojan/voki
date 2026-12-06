@@ -162,6 +162,11 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 .bubble.rep #listenBtn{background:#2a2e3a;color:#4c6fff;border:0;box-shadow:none;font-size:22px;padding:10px 34px;border-radius:16px;margin-top:6px}
 .repn{text-align:center;color:#9aa7b6;font-size:18px;margin-top:8px;min-height:22px}
 .listenbar{display:none!important}
+.stl{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:16px;padding:10px 12px;margin:8px 0;box-shadow:0 2px 0 var(--line);cursor:pointer;transition:transform .2s,background .2s}
+.stl .who{flex:none;color:#fff;border-radius:99px;padding:3px 10px;font-family:"Jua",sans-serif;font-size:14px;white-space:nowrap}
+.stl .en{font-family:"Jua",sans-serif;font-size:21px;line-height:1.3}.stl .ko{color:var(--mute);font-size:15px}
+.stl.cur{background:#eaf1ff;transform:scale(1.02);box-shadow:0 0 0 3px #5b7cff}.stl.cur .en{color:#2b5cff}
+.stl.done{opacity:.6}
 .micl{cursor:pointer;margin-top:12px}
 .micl.idle{display:inline-block;background:#fff;color:var(--blue);border-radius:99px;padding:8px 22px;box-shadow:0 3px 0 var(--line)}
 .listenbar{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px auto 4px;min-height:92px}
@@ -208,6 +213,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
     <div id="opList"></div>
   </div>
   <button class="btn blue bigbtn" id="talkBtn">💬 Talk Time</button>
+  <button class="btn bigbtn" id="storyBtn" style="background:#12b76a;color:#fff">🎧 오늘의 이야기 <small style="font-size:.65em">· 3분 듣기</small></button>
   <div class="card" id="scenes" hidden>
     <h3 style="margin:0">어떤 대화를 할까?</h3>
     <div id="sceneList"></div>
@@ -359,6 +365,23 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
       <button class="btn blue small" id="nextBtn" hidden>다음 ▶</button>
     </div>
   </div>
+</section>
+
+<!-- ===== 오늘의 이야기 ===== -->
+<section class="screen" id="story" hidden>
+  <div class="top"><span class="pill" id="stPos">1 / 1</span><button class="btn ghost small" id="stBack" aria-label="닫기">✕</button></div>
+  <div class="card" style="text-align:center">
+    <p class="big" id="stTitle" style="margin:0;font-size:26px"></p>
+    <p class="mute" id="stKo" style="margin:2px 0 8px"></p>
+    <div class="lvbar"><i id="stBar" style="width:0"></i></div>
+    <div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap">
+      <button class="btn blue" id="stPlay">▶ 처음부터 듣기</button><button class="btn ghost small" id="stRestart">⏮ 처음부터</button>
+    </div>
+    <p class="mute" style="margin:6px 0 0">문장을 누르면 거기서부터 들어요.</p>
+    <p class="big" id="stDone" style="font-size:20px;color:var(--ok);margin:6px 0 0"></p>
+  </div>
+  <div id="stLines"></div>
+  <div class="card"><h3 style="margin:0 0 6px">다른 이야기</h3><div id="stOther"></div></div>
 </section>
 
 <!-- ===== 결과 ===== -->
@@ -935,7 +958,7 @@ setInterval(()=>{if(RM)return;robots(r=>{if(r._busy||!r.offsetParent||r.classLis
   const b=r.querySelector(".bot");if(!b)return;
   const k=Math.random()<.5?[{transform:"none"},{transform:"translateY(-16px) rotate(-3deg)",offset:.35},{transform:"translateY(0) scale(1.03,.97)",offset:.7},{transform:"none"}]:[{transform:"none"},{transform:"rotate(-4deg)"},{transform:"rotate(4deg)"},{transform:"none"}];
   b.animate(k,{duration:700,easing:"ease-in-out"})})},4500);
-function show(id){["home","play","result"].forEach(s=>$("#"+s).hidden=s!==id);window.scrollTo(0,0)}
+function show(id){["home","play","result","story"].forEach(s=>$("#"+s).hidden=s!==id);window.scrollTo(0,0)}
 function charCard(c,{sel,lock}={}){
   const d=document.createElement("button");d.className="char"+(sel?" sel":"")+(lock?" lock":"");d.dataset.c=c.id;
   d.style.cssText=`--c1:${c.c[0]};--c1d:${c.c[1]};--c2:${c.c[2]};--c2d:${c.c[3]}`;
@@ -966,6 +989,7 @@ function renderHome(){
   $("#hBgs").innerHTML=BGS.map(b=>`<span class="${t>=b.need?"on":""} ${b===curBg()?"cur":""}">${t>=b.need?"":"🔒 "}${esc(b.n)}${t>=b.need?"":" 🪙"+b.need}</span>`).join("");
   $("#hStickers").innerHTML=S.stickers.length?S.stickers.map(s=>"<span>"+s+"</span>").join(""):'<span class="empty">아직 없어요. 코인 100개를 모으면 첫 스티커!</span>';
   $("#hello").textContent=S.games?"Ready, Captain "+NAME()+"? Let's go!":"변신 로봇이 영어로 물어봐요. 대장이 대답하면 말 코인!";
+  $("#stOther").innerHTML=STORIES.map(st=>`<button class="scene" data-st="${st.id}"><span class="e">${st.e}</span><span><b>${esc(st.title)}</b><span class="mute">${esc(st.ko)}</span></span></button>`).join("");
   $("#opList").innerHTML=OPS.map(op=>`<button class="scene" data-o="${op.id}"><span class="e">${op.e}</span><span><b>${esc(op.title)}</b><span class="mute">${esc(op.story)}</span></span></button>`).join("");
   $("#sceneList").innerHTML=SCENES.map(sc=>`<button class="scene" data-s="${sc.id}"><span class="e">${sc.e}</span><span><b>${esc(sc.title)}</b><span class="mute">${esc(sc.desc)} · ${sc.turns.length} talks</span></span></button>`).join("");
   const ICON={good:"✅",close:"🟡",practice:"🔁"};
@@ -1278,6 +1302,94 @@ function finish(done){
 }
 let lastGame={mode:"quick"};
 
+/* ================= 오늘의 이야기: 약 3분짜리 대화를 처음부터 끝까지 들어요 ================= */
+const VOICES={T:{n:"Toki",e:"🤖",p:0.75,r:0.82,c:"#2b5cff"},C:{n:"Captain",e:"🧑‍🚀",p:1.3,r:0.85,c:"#ff8c42"},M:{n:"Mom",e:"👩",p:1.12,r:0.85,c:"#ef476f"},
+  R:{n:"Red",e:"🔴",p:0.95,r:0.88,c:"#d62839"},S:{n:"Shop",e:"🧑‍💼",p:0.9,r:0.85,c:"#6a4c93"},K:{n:"Teacher",e:"👩‍🏫",p:1.05,r:0.82,c:"#12b76a"},N:{n:"Mina",e:"👧",p:1.4,r:0.88,c:"#ff4fa3"}};
+const CAPN=()=>(S.set.name||"").trim()||"Captain";
+const STORIES=[
+ {id:"park",e:"🌳",title:"A Day at the Park",ko:"공원에서 보낸 하루",lines:[
+  ["T","Good morning, Captain!","좋은 아침, 대장!"],["C","Good morning, Toki!","좋은 아침, 토키!"],["T","How are you today?","오늘 기분 어때?"],
+  ["C","I'm happy. The sun is out!","행복해. 해가 떴어!"],["T","What do you want to do?","뭐 하고 싶어?"],["C","I want to go to the park.","공원에 가고 싶어."],
+  ["T","Great idea. Let's go!","좋은 생각이야. 가자!"],["M","Wait a minute! Where are you going?","잠깐만! 어디 가니?"],["C","We are going to the park, Mom.","공원에 가요, 엄마."],
+  ["M","Okay. Be careful, please.","그래. 조심하렴."],["C","Thank you, Mom. See you later!","고마워요, 엄마. 이따 봐요!"],["T","Look, Captain! There is a big tree.","봐, 대장! 큰 나무가 있어."],
+  ["C","Wow! It's so tall.","우와! 정말 크다."],["T","Do you like trees?","나무 좋아해?"],["C","Yes, I do. I like climbing trees.","응. 나무 타는 거 좋아해."],
+  ["T","Can you climb this tree?","이 나무 올라갈 수 있어?"],["C","No, I can't. It's too high.","아니, 못 해. 너무 높아."],["T","That's okay. Let's play soccer.","괜찮아. 축구 하자."],
+  ["C","Yes! I love soccer.","좋아! 나 축구 정말 좋아해."],["T","Kick the ball to me!","나한테 공 차 줘!"],["C","Here you go!","자, 받아!"],["T","Nice kick, Captain!","잘 찼어, 대장!"],
+  ["R","Hi! Can I play with you?","안녕! 나도 같이 놀아도 돼?"],["C","Sure! What's your name?","그럼! 이름이 뭐야?"],["R","My name is Red. What's your name?","내 이름은 레드야. 너는?"],
+  ["C",()=>"My name is "+CAPN()+". Nice to meet you.",()=>"내 이름은 "+(S.set.name?CAPN():"대장")+"이야. 만나서 반가워."],["R","Nice to meet you, too. How old are you?","나도 반가워. 몇 살이야?"],
+  ["C",()=>"I'm "+NUMW[AGE()]+" years old.",()=>KAGE(AGE())+"이야."],["R","Me too!","나도!"],["T","Let's play together!","다 같이 놀자!"],
+  ["C","I'm hungry.","배고파."],["T","What do you want to eat?","뭐 먹고 싶어?"],["C","I want to eat pizza.","피자 먹고 싶어."],["R","I want to eat ice cream.","나는 아이스크림 먹고 싶어."],
+  ["T","Let's go home and have lunch.","집에 가서 점심 먹자."],["C","Bye, Red! See you tomorrow!","잘 가, 레드! 내일 봐!"],["R","Bye! See you!","안녕! 또 봐!"],
+  ["C","Mom, I'm home!","엄마, 다녀왔어요!"],["M","Did you have fun?","재미있었니?"],["C","Yes! I played soccer with Toki and Red.","네! 토키랑 레드랑 축구 했어요."],
+  ["M","Great job. Let's eat lunch.","잘했네. 점심 먹자."],["C","Thank you, Mom!","고마워요, 엄마!"]]},
+ {id:"toyshop",e:"🧸",title:"The Lost Toy Car",ko:"잃어버린 장난감 자동차",lines:[
+  ["T","Captain, what are you doing?","대장, 뭐 하고 있어?"],["C","I'm looking for my toy car.","내 장난감 자동차 찾고 있어."],["T","Where is it?","어디 있는데?"],
+  ["C","I don't know.","몰라."],["T","Is it under the bed?","침대 밑에 있어?"],["C","No, it isn't.","아니, 없어."],["T","Is it in your bag?","가방 안에 있어?"],
+  ["C","Let me see. No.","어디 보자. 없어."],["T","Oh no! Let's go to the toy shop.","이런! 장난감 가게에 가 보자."],["C","Okay! Can I go, Mom?","좋아! 가도 돼요, 엄마?"],
+  ["M","Yes, you can. Here is some money.","그래. 여기 돈 있어."],["C","Thank you, Mom!","고마워요, 엄마!"],["S","Hello! Are you looking for something?","안녕! 뭐 찾고 있니?"],
+  ["C","Yes, I'm looking for a toy car.","네, 장난감 자동차를 찾고 있어요."],["S","We have many cars. What color do you want?","자동차가 많아. 무슨 색을 원하니?"],
+  ["C","I want a blue one.","파란 거요."],["S","Here you are. Do you like it?","여기 있어. 마음에 드니?"],["C","I like it! How much is it?","마음에 들어요! 얼마예요?"],
+  ["S","It's five dollars.","5달러야."],["C","Here you are.","여기 있어요."],["S","Thank you. Have a good day!","고마워. 좋은 하루 보내!"],["C","You too! Bye!","아저씨도요! 안녕히 계세요!"],
+  ["T","Captain, look! It's a robot car.","대장, 봐! 로봇 자동차야."],["C","It looks like you, Toki!","토키 너랑 닮았어!"],["T","Ha ha! It's so cool.","하하! 정말 멋지다."],
+  ["C","Can it transform?","변신할 수 있어?"],["T","Let's see. Toki, transform!","보자. 토키, 변신!"],["C","Wow! It's a robot now!","우와! 이제 로봇이야!"],
+  ["T","Now it's my little brother.","이제 내 동생이야."],["C","Ha ha. I love it.","하하. 정말 좋아."],["M","Captain, it's time for dinner.","대장, 저녁 먹을 시간이야."],
+  ["C","Wait a minute, please. I'm playing.","잠깐만요. 노는 중이에요."],["M","Dinner is ready. Wash your hands, please.","저녁 다 됐어. 손 씻으렴."],["C","Okay. I'm coming.","네. 가요."],
+  ["T","What's for dinner?","저녁 메뉴가 뭐예요?"],["M","We have chicken and rice.","치킨이랑 밥이야."],["C","Yummy! I like chicken.","맛있겠다! 치킨 좋아요."],
+  ["M","Do you want some carrots?","당근도 먹을래?"],["C","No, thank you.","아니요, 괜찮아요."],["M","Just one, please.","딱 하나만 먹자."],["C","Okay. Thank you, Mom.","알겠어요. 고마워요, 엄마."]]},
+ {id:"school",e:"🏫",title:"First Day at School",ko:"학교 가는 첫날",lines:[
+  ["T","Captain, wake up! It's seven o'clock.","대장, 일어나! 일곱 시야."],["C","I'm sleepy.","졸려."],["T","Today is a big day. It's your first day at school!","오늘은 중요한 날이야. 학교 첫날이잖아!"],
+  ["C","Oh! I need to go!","앗! 가야 해!"],["M","Good morning! Here is your breakfast.","좋은 아침! 여기 아침밥이야."],["C","Thank you, Mom.","고마워요, 엄마."],
+  ["M","Do you have your bag?","가방 챙겼니?"],["C","Yes, I have my bag and my book.","네, 가방이랑 책 있어요."],["M","Have a good day!","좋은 하루 보내!"],["C","Bye, Mom!","다녀올게요, 엄마!"],
+  ["K","Hello, everyone. I'm your teacher, Ms. Kim.","안녕, 여러분. 나는 여러분의 선생님 김 선생님이에요."],["C","Hello, Ms. Kim.","안녕하세요, 김 선생님."],["K","What's your name?","이름이 뭐니?"],
+  ["C",()=>"My name is "+CAPN()+".",()=>"제 이름은 "+(S.set.name?CAPN():"대장")+"이에요."],["K","Nice to meet you. Please sit here.","만나서 반가워. 여기 앉으렴."],["C","Thank you.","고맙습니다."],
+  ["K","Open your book to page ten.","책 10쪽을 펴세요."],["C","Excuse me. I don't understand.","실례합니다. 이해가 안 돼요."],["K","That's okay. Open your book to page ten.","괜찮아. 책 10쪽을 펴렴."],
+  ["C","Page ten. Okay!","10쪽. 알겠어요!"],["K","What does apple mean? Who knows?","apple이 무슨 뜻일까요? 아는 사람?"],["C","I know! It's a red fruit.","저요! 빨간 과일이에요."],["K","Great job!","아주 잘했어요!"],
+  ["N","Hi! I'm Mina. Can I sit with you?","안녕! 나는 미나야. 옆에 앉아도 돼?"],["C","Sure! Nice to meet you, Mina.","그럼! 만나서 반가워, 미나."],["N","Do you like drawing?","그림 그리기 좋아해?"],
+  ["C","Yes, I do. I like drawing robots.","응. 로봇 그리는 거 좋아해."],["N","Me too! Can you draw one for me?","나도! 나한테 하나 그려 줄 수 있어?"],["C","Of course. Here you are.","물론이지. 여기 있어."],
+  ["N","Wow, I love it! Thank you.","우와, 정말 좋다! 고마워."],["C","You're welcome.","천만에."],["K","It's lunch time!","점심시간이에요!"],["N","I'm so hungry.","너무 배고파."],
+  ["C","Me too. Let's eat together.","나도. 같이 먹자."],["T","Captain, how was school?","대장, 학교 어땠어?"],["C","It was fun! I made a new friend.","재미있었어! 새 친구를 사귀었어."],
+  ["T","What's her name?","그 친구 이름이 뭐야?"],["C","Her name is Mina.","미나야."],["T","I'm so happy for you, Captain.","정말 잘됐다, 대장."],["C","Thank you, Toki. See you tomorrow!","고마워, 토키. 내일 봐!"]]}
+];
+const val=x=>typeof x==="function"?x():x;
+function todayStory(){const d=new Date(),s=new Date(d.getFullYear(),0,0);return STORIES[Math.floor((d-s)/864e5)%STORIES.length]}
+let ST=null; // 지금 듣는 이야기 {story,i,playing,tok,t0}
+function sayV(text,v){ // 인물마다 다른 목소리 (앱이 지원하면)
+  if(NATIVE&&typeof NATIVE.speakP==="function")return new Promise(res=>{const id="t"+(++ttsSeq);let done=false;const fin=()=>{if(!done){done=true;res()}};ttsWait[id]=fin;setTimeout(fin,12000);try{NATIVE.speakP(String(text),"en-US",v.r,v.p,id)}catch(e){fin()}});
+  if(!NATIVE&&window.speechSynthesis)return new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";if(voice)u.voice=voice;u.rate=v.r;u.pitch=v.p;let done=false;const fin=()=>{if(!done){done=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,9000);speechSynthesis.speak(u)}catch(e){res()}});
+  return say(text,v.r);
+}
+function openStory(story){
+  stopSay();ST={story,i:0,playing:false,tok:0,heard:new Set()};
+  $("#stTitle").textContent=story.e+" "+story.title;$("#stKo").textContent=story.ko+" · 약 3분";
+  $("#stLines").innerHTML=story.lines.map(([who,en,ko],i)=>{const v=VOICES[who];return `<div class="stl" data-i="${i}"><span class="who" style="background:${v.c}">${v.e} ${esc(who==="C"?CAPN():v.n)}</span><div><div class="en">${esc(val(en))}</div><div class="ko">${esc(val(ko))}</div></div></div>`}).join("");
+  drawStory();show("story");
+}
+function drawStory(){if(!ST)return;const n=ST.story.lines.length;
+  document.querySelectorAll("#stLines .stl").forEach((el,i)=>{el.classList.toggle("cur",i===ST.i&&ST.playing);el.classList.toggle("done",i<ST.i)});
+  $("#stBar").style.width=(ST.i/n*100)+"%";$("#stPos").textContent=Math.min(ST.i+1,n)+" / "+n;$("#stPlay").textContent=ST.playing?"⏸ 멈추기":(ST.i>0&&ST.i<n?"▶ 이어 듣기":"▶ 처음부터 듣기")}
+async function playStory(){
+  if(!ST)return;if(ST.playing){ST.playing=false;ST.tok++;stopSay();drawStory();return}
+  if(ST.i>=ST.story.lines.length)ST.i=0;
+  ST.playing=true;const tok=++ST.tok;let last=Date.now();
+  while(ST&&ST.tok===tok&&ST.i<ST.story.lines.length){
+    drawStory();const el=document.querySelector(`#stLines .stl[data-i="${ST.i}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"center"});
+    const [who,en]=ST.story.lines[ST.i];await sayV(val(en),VOICES[who]);if(!ST||ST.tok!==tok)return;
+    ST.heard.add(ST.i);const now=Date.now(),td=today();S.sec[td]=(S.sec[td]||0)+Math.min(15,(now-last)/1000);last=now; // 듣기도 오늘 연습 시간에 들어가요
+    await sleep(650);if(!ST||ST.tok!==tok)return;ST.i++;
+  }
+  if(!ST||ST.tok!==tok)return;ST.playing=false;drawStory();
+  const td=today(),key="story_"+td+"_"+ST.story.id;let msg="끝까지 들었어요! 👏";
+  if(ST.heard.size>=ST.story.lines.length*0.8&&!S.items[key]){S.items[key]={st:"good",n:1};S.total+=10;S.days[td]=(S.days[td]||0)+10;msg="끝까지 들었어요! +10 🪙";ding(10)}
+  if(!S.stamps[td]&&S.sec[td]>=STAMP_SEC){S.stamps[td]=1;S.total+=20;S.days[td]=(S.days[td]||0)+20;msg+=" 오늘의 도장 쾅! +20 🪙"}
+  save();log("이야기 끝",{note:ST.story.id});$("#stDone").textContent=msg;
+}
+
+$("#storyBtn").onclick=()=>openStory(todayStory());
+$("#stPlay").onclick=()=>playStory();
+$("#stRestart").onclick=()=>{if(!ST)return;ST.tok++;stopSay();ST.playing=false;ST.i=0;$("#stDone").textContent="";playStory()};
+$("#stLines").addEventListener("click",e=>{const l=e.target.closest(".stl");if(!l||!ST)return;ST.tok++;stopSay();ST.playing=false;ST.i=+l.dataset.i;$("#stDone").textContent="";playStory()});
+$("#stBack").onclick=()=>{if(ST){ST.tok++;ST=null}stopSay();renderHome();show("home")};
+$("#stOther").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(b){if(ST)ST.tok++;openStory(STORIES.find(x=>x.id===b.dataset.st))}});
 /* ================= 가족이 만든 콘텐츠 (custom.json, GitHub 저장소) ================= */
 const REPO="cometrojan/voki",CFILE="custom.json",CKEY="popo_custom",TKEY="popo_ghtok";
 let CUSTOM=[];try{CUSTOM=JSON.parse(ls.get(CKEY)||"[]")}catch(e){CUSTOM=[]}
@@ -1422,7 +1534,7 @@ $("#logClear").onclick=()=>{
 document.addEventListener("visibilitychange",()=>{if(document.hidden){stopSay();listenCancelled=true;if(stopCurrent)stopCurrent()}});
 applyCustom();mountRobots();renderHome();renderMaker();setupIntro();loadCustom();
 log("앱 열림",{note:"버전 "+APP_VER+(NATIVE?" 앱":" 브라우저")});
-window.__test={OPS,hit,applyCustom,get CUSTOM(){return CUSTOM},set CUSTOM(v){CUSTOM=v},judge,overlap,colorize,choose,ITEMS,SCENES,BY,fixed,makeDrills,matchOk,matchInfo,stripEcho,mergeSeg,targetHtml,oneWordApart,skel};window.__tf=()=>transform();
+window.__test={STORIES,todayStory,OPS,hit,applyCustom,get CUSTOM(){return CUSTOM},set CUSTOM(v){CUSTOM=v},judge,overlap,colorize,choose,ITEMS,SCENES,BY,fixed,makeDrills,matchOk,matchInfo,stripEcho,mergeSeg,targetHtml,oneWordApart,skel};window.__tf=()=>transform();
 }
 </script>
 </body>
