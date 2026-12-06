@@ -240,11 +240,9 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
     <p class="mute" style="margin:6px 0 0">레벨이 오를 때마다 새 스티커가 생겨요.</p>
   </div>
 
-  <details class="card" id="parent">
-    <summary>👩 부모님 보기</summary>
-    <p class="mute">아이가 <b>실제로 말한 그대로</b> 적혀 있어요. ✅ 혼자서 맞는 문장, 🟡 뜻은 통했지만 문장이 틀림, 🔁 따라 말하기로 연습.</p>
-    <table id="pTable"></table>
-  </details>
+  <!-- 부모님 메뉴: 아이 눈에 안 띄게, 아래 ⚙️를 길게(1초) 누르면 열려요 -->
+  <div style="text-align:center;margin:18px 0 4px"><button class="btn ghost small" id="gear" style="opacity:.35;box-shadow:none;background:transparent" aria-label="설정">⚙️</button></div>
+  <div id="parentArea" hidden>
 
   <details class="card" id="maker">
     <summary>✏️ 콘텐츠 만들기 (부모님)</summary>
@@ -327,6 +325,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
     <div class="row" style="margin-top:6px"><button class="btn ghost small" id="cUrlSave">주소 저장</button><span class="mute" id="cState"></span></div>
     <p class="mute" id="ver"></p>
   </details>
+  </div>
 </section>
 
 <div id="cut" hidden><video id="introCut" muted playsinline preload="auto"></video><div class="cuttxt">Let's go! 🚀</div><div class="mute">화면을 누르면 건너뛰어요</div></div>
@@ -378,6 +377,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
       <button class="btn blue" id="stPlay">▶ 처음부터 듣기</button><button class="btn ghost small" id="stRestart">⏮ 처음부터</button>
     </div>
     <p class="mute" style="margin:6px 0 0">문장을 누르면 거기서부터 들어요.</p>
+    <p class="mute" id="stHint" style="margin:4px 0 0;color:var(--warn)"></p>
     <p class="big" id="stDone" style="font-size:20px;color:var(--ok);margin:6px 0 0"></p>
   </div>
   <div id="stLines"></div>
@@ -428,7 +428,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 
 <script>
 {
-const APP_VER="14.2";
+const APP_VER="14.2.1";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -993,7 +993,7 @@ function renderHome(){
   $("#opList").innerHTML=OPS.map(op=>`<button class="scene" data-o="${op.id}"><span class="e">${op.e}</span><span><b>${esc(op.title)}</b><span class="mute">${esc(op.story)}</span></span></button>`).join("");
   $("#sceneList").innerHTML=SCENES.map(sc=>`<button class="scene" data-s="${sc.id}"><span class="e">${sc.e}</span><span><b>${esc(sc.title)}</b><span class="mute">${esc(sc.desc)} · ${sc.turns.length} talks</span></span></button>`).join("");
   const ICON={good:"✅",close:"🟡",practice:"🔁"};
-  $("#pTable").innerHTML='<tr><td class="mute">주제</td><td class="mute">아이가 한 말</td><td></td></tr>'+ALL.map(it=>{
+  if($("#pTable"))$("#pTable").innerHTML='<tr><td class="mute">주제</td><td class="mute">아이가 한 말</td><td></td></tr>'+ALL.map(it=>{
     const r=S.items[it.id];
     return `<tr><td>${esc(it.topic)}<div class="mute">${esc(it.q)}</div></td><td>${r&&r.said?"“"+esc(r.said)+"”":'<span class="mute">아직</span>'}${r?'<div class="mute">'+r.n+"번 해 봄</div>":""}</td><td>${r?ICON[r.st]||"🔁":"–"}</td></tr>`;
   }).join("");
@@ -1004,7 +1004,7 @@ function renderHome(){
   $("#logBox").textContent=LOG.length?logText().split("\n").slice(-40).join("\n"):"아직 기록이 없어요.";
   const w=[];
   if(!SR_OK)w.push("이 브라우저는 음성 인식을 지원하지 않아요. 안드로이드 <b>크롬</b>에서 열어 주세요.");
-  if(!(S.set.name||"").trim())w.push("⚙️ 아래 <b>설정</b>에서 아이 영어 이름을 적어 주세요. 이름 문제에 쓰여요.");
+  if(!(S.set.name||"").trim())w.push("부모님: 맨 아래 ⚙️를 1초 길게 누르면 설정이 열려요. 아이 영어 이름을 적어 주세요.");
   if(!NATIVE&&location.protocol==="file:")w.push("파일로 직접 열면 마이크가 안 될 수 있어요.");
   $("#warn").hidden=!w.length;$("#warn").innerHTML=w.join("<br>");
 }
@@ -1303,8 +1303,10 @@ function finish(done){
 let lastGame={mode:"quick"};
 
 /* ================= 오늘의 이야기: 약 3분짜리 대화를 처음부터 끝까지 들어요 ================= */
-const VOICES={T:{n:"Toki",e:"🤖",p:0.75,r:0.82,c:"#2b5cff"},C:{n:"Captain",e:"🧑‍🚀",p:1.3,r:0.85,c:"#ff8c42"},M:{n:"Mom",e:"👩",p:1.12,r:0.85,c:"#ef476f"},
-  R:{n:"Red",e:"🔴",p:0.95,r:0.88,c:"#d62839"},S:{n:"Shop",e:"🧑‍💼",p:0.9,r:0.85,c:"#6a4c93"},K:{n:"Teacher",e:"👩‍🏫",p:1.05,r:0.82,c:"#12b76a"},N:{n:"Mina",e:"👧",p:1.4,r:0.88,c:"#ff4fa3"}};
+// v: 원하는 구글 음성 이름(앞쪽부터). 남자 iom/tpd/iol, 여자 sfg/tpc/tpf/iob/iog. 아이 목소리는 여자 음성을 높고 빠르게 해서 만들어요
+const VOICES={T:{n:"Toki",e:"🤖",p:0.6,r:0.82,v:"iom,tpd,iol,male",c:"#2b5cff"},C:{n:"Captain",e:"🧑‍🚀",p:1.5,r:0.95,v:"tpf,iob,sfg,tpc,female",c:"#ff8c42"},
+  M:{n:"Mom",e:"👩",p:1.05,r:0.85,v:"sfg,tpc,iog,female",c:"#ef476f"},R:{n:"Red",e:"🔴",p:0.95,r:0.9,v:"iol,tpd,iom,male",c:"#d62839"},
+  S:{n:"Shop",e:"🧑‍💼",p:0.85,r:0.85,v:"tpd,iom,male",c:"#6a4c93"},K:{n:"Teacher",e:"👩‍🏫",p:1.0,r:0.82,v:"tpc,iog,sfg,female",c:"#12b76a"},N:{n:"Mina",e:"👧",p:1.6,r:0.95,v:"iob,tpf,sfg,female",c:"#ff4fa3"}};
 const CAPN=()=>(S.set.name||"").trim()||"Captain";
 const STORIES=[
  {id:"park",e:"🌳",title:"A Day at the Park",ko:"공원에서 보낸 하루",lines:[
@@ -1354,6 +1356,7 @@ const val=x=>typeof x==="function"?x():x;
 function todayStory(){const d=new Date(),s=new Date(d.getFullYear(),0,0);return STORIES[Math.floor((d-s)/864e5)%STORIES.length]}
 let ST=null; // 지금 듣는 이야기 {story,i,playing,tok,t0}
 function sayV(text,v){ // 인물마다 다른 목소리 (앱이 지원하면)
+  if(NATIVE&&typeof NATIVE.speakV==="function")return new Promise(res=>{const id="t"+(++ttsSeq);let done=false;const fin=()=>{if(!done){done=true;res()}};ttsWait[id]=fin;setTimeout(fin,12000);try{NATIVE.speakV(String(text),v.r,v.p,v.v,id)}catch(e){fin()}});
   if(NATIVE&&typeof NATIVE.speakP==="function")return new Promise(res=>{const id="t"+(++ttsSeq);let done=false;const fin=()=>{if(!done){done=true;res()}};ttsWait[id]=fin;setTimeout(fin,12000);try{NATIVE.speakP(String(text),"en-US",v.r,v.p,id)}catch(e){fin()}});
   if(!NATIVE&&window.speechSynthesis)return new Promise(res=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";if(voice)u.voice=voice;u.rate=v.r;u.pitch=v.p;let done=false;const fin=()=>{if(!done){done=true;res()}};u.onend=fin;u.onerror=fin;setTimeout(fin,9000);speechSynthesis.speak(u)}catch(e){res()}});
   return say(text,v.r);
@@ -1362,6 +1365,8 @@ function openStory(story){
   stopSay();ST={story,i:0,playing:false,tok:0,heard:new Set()};
   $("#stTitle").textContent=story.e+" "+story.title;$("#stKo").textContent=story.ko+" · 약 3분";
   $("#stLines").innerHTML=story.lines.map(([who,en,ko],i)=>{const v=VOICES[who];return `<div class="stl" data-i="${i}"><span class="who" style="background:${v.c}">${v.e} ${esc(who==="C"?CAPN():v.n)}</span><div><div class="en">${esc(val(en))}</div><div class="ko">${esc(val(ko))}</div></div></div>`}).join("");
+  $("#stHint").textContent=NATIVE&&typeof NATIVE.speakV!=="function"?"💡 인물마다 다른 목소리는 새 앱(설정의 '앱' 버전 14.2.1 이상)을 설치하면 나와요.":"";
+  if(NATIVE&&typeof NATIVE.voices==="function"&&!window.__vlogged){window.__vlogged=1;try{log("음성 목록",{note:NATIVE.voices()})}catch(e){}}
   drawStory();show("story");
 }
 function drawStory(){if(!ST)return;const n=ST.story.lines.length;
@@ -1384,6 +1389,10 @@ async function playStory(){
   save();log("이야기 끝",{note:ST.story.id});$("#stDone").textContent=msg;
 }
 
+// ⚙️ 길게 누르기(1초)로 부모님 메뉴(콘텐츠 만들기·테스트 기록·설정)를 열고 닫아요
+{let gt=null;const g=$("#gear"),stop=()=>{clearTimeout(gt);gt=null};
+ g.addEventListener("pointerdown",()=>{stop();gt=setTimeout(()=>{gt=null;const a=$("#parentArea");a.hidden=!a.hidden;if(!a.hidden){renderMaker();a.scrollIntoView({behavior:"smooth"})}},1000)});
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>g.addEventListener(ev,stop));g.addEventListener("contextmenu",e=>e.preventDefault())}
 $("#storyBtn").onclick=()=>openStory(todayStory());
 $("#stPlay").onclick=()=>playStory();
 $("#stRestart").onclick=()=>{if(!ST)return;ST.tok++;stopSay();ST.playing=false;ST.i=0;$("#stDone").textContent="";playStory()};
