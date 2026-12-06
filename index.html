@@ -428,7 +428,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 
 <script>
 {
-const APP_VER="14.2.3";
+const APP_VER="14.3";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -535,6 +535,12 @@ const ITEMS=[
   good:/\b(yes i can|no i can not|i can swim|i can not swim)\b/,key:/yes|no|can|swim/},
  {id:"going",mk:()=>"저는 학교에 가요.",topic:"어디 가?",pic:"🎒",q:"Where are you going?",ko:"어디 가는 중이야?",model:()=>"I'm going to school.",
   good:/\bi am going (to [a-z]{2,}|home)/,key:/school|home|park|going|academy/},
+ /* Unit 1 (엄마가 만든 교재: Time to Brush Your Teeth!) 문장 틀 */
+ {id:"u1_need",mk:()=>"양치질해야 해.",mission:true,exact:true,unit:1,topic:"Unit 1 · ~해야 해",pic:"🍬🪥",q:"토키가 사탕을 잔뜩 먹었어요! 양치질해야 한다고 말해요!",ko:"힌트: You need to ...",model:()=>"You need to brush your teeth.",also:["Toki, you need to brush your teeth.","You need to brush your teeth, Toki."]},
+ {id:"u1_later",mk:()=>"조금 있다가 양치질할게.",mission:true,exact:true,unit:1,topic:"Unit 1 · ~할게",pic:"🎮⏰",q:"놀고 있는데 양치하래요. 조금 있다가 한다고 말해요!",ko:"힌트: I'll brush ...",model:()=>"I'll brush my teeth later.",also:["Okay. I'll brush my teeth later."]},
+ {id:"u1_timeto",mk:()=>"잘 시간이야.",mission:true,exact:true,unit:1,topic:"Unit 1 · ~할 시간이야",pic:"🌙🛏️",q:"밤이 늦었어요. 토키에게 잘 시간이라고 말해요!",ko:"힌트: It's time to ...",model:()=>"It's time to go to bed.",also:["Toki, it's time to go to bed.","It's time to go to bed, Toki."]},
+ {id:"u1_doing",mk:()=>"양치질하고 있어.",mission:true,exact:true,unit:1,topic:"Unit 1 · 지금 ~하고 있어",pic:"🪥😁",q:"아빠가 뭐 하냐고 물어요. 양치질하고 있다고 말해요!",ko:"힌트: I'm brushing ...",model:()=>"I'm brushing my teeth.",also:["I'm brushing my teeth, Dad.","I'm brushing my teeth carefully."]},
+ {id:"u1_past",mk:()=>"아빠는 채소를 샀어요.",mission:true,exact:true,unit:1,topic:"Unit 1 · 지난 일 말하기",pic:"🛒🥕",q:"아빠가 마트에서 채소를 샀어요. 영어로 말해요!",ko:"힌트: Dad bought ...",model:()=>"Dad bought vegetables.",also:["My dad bought vegetables.","Dad bought some vegetables."]},
  {id:"playmom",mk:()=>"엄마랑 놀고 싶어요.",mission:true,topic:"놀고 싶을 때",pic:"👩‍👦",q:"엄마랑 놀고 싶어요!",ko:"힌트: I want to play ...",model:()=>"I want to play with mom.",
   good:/\bi want to play with (my )?(mom|mommy|mother)\b/,key:/play|mom|want/},
  {id:"boardgame",mk:()=>"아빠랑 보드게임 하고 싶어요.",mission:true,topic:"하고 싶은 놀이",pic:"🎲",q:"아빠랑 보드게임 하고 싶어요!",ko:"힌트: I want to play board games ...",model:()=>"I want to play board games with dad.",
@@ -580,6 +586,11 @@ const DRILLS={
  pet:[["저는 강아지가 있어요.","I have a dog."],["저는 고양이 두 마리가 있어요.","I have two cats."]],
  swim:[["저는 자전거를 탈 수 있어요.","I can ride a bike."],["저는 수영 못해요.","I can't swim."],["토키는 날 수 있어요.","Toki can fly."]],
  going:[["저는 공원에 가요.","I'm going to the park."],["저는 집에 가요.","I'm going home."]],
+ u1_need:[["손을 씻어야 해.","You need to wash your hands."],["숙제해야 해.","You need to do your homework."],["방을 청소해야 해.","You need to clean your room."]],
+ u1_later:[["저녁부터 먹을게.","I'll eat dinner first."],["책을 읽을게.","I'll read a book."],["타이머를 맞출게.","I'll set a timer."]],
+ u1_timeto:[["양치질할 시간이야.","It's time to brush your teeth."],["학교 갈 시간이야.","It's time to go to school."],["저녁 먹을 시간이야.","It's time to eat dinner."]],
+ u1_doing:[["손을 씻고 있어.","I'm washing my hands."],["책을 읽고 있어.","I'm reading a book."],["숙제하고 있어.","I'm doing my homework."]],
+ u1_past:[["저는 저녁 먹고 사탕을 먹었어요.","I ate candy after dinner."],["아빠는 이마트에 갔어요.","Dad went to E-Mart."],["타이머가 울렸어요.","The timer rang."]],
  playmom:[["아빠랑 놀고 싶어요.","I want to play with dad."],["친구랑 놀고 싶어요.","I want to play with my friend."]],
  boardgame:[["엄마랑 보드게임 하고 싶어요.","I want to play board games with mom."],["토키랑 축구 하고 싶어요.","I want to play soccer with Toki."]],
  momhome:[["아빠 언제 집에 와요?","When is dad coming home?"],["할머니 언제 와요?","When is grandma coming?"]],
@@ -596,6 +607,19 @@ function makeDrills(item){
 const mkOf=it=>it&&it.mk?it.mk():"";
 /* 대화 놀이: 로봇이 연달아 묻고 대장이 대답해요 */
 const SCENES=[
+ {id:"unit1",e:"🪥",title:"Unit 1 Story Quiz",desc:"양치질 이야기를 듣고 대답해요",turns:[
+   {id:"u1_where",mk:()=>"이마트에 갔어.",topic:"Unit 1 퀴즈",pic:"🛒",q:"Where did Dad go?",ko:"아빠는 어디에 갔어?",model:()=>"He went to E-Mart.",
+    good:/\b(he|dad|daddy|my dad) went to (the )?(e mart|mart|store|supermarket|market)\b/,key:/went|mart|store|market/},
+   {id:"u1_buy",mk:()=>"과자랑 사탕을 사 줬어.",topic:"Unit 1 퀴즈",pic:"🍪🍬",q:"What did Dad buy for you?",ko:"아빠가 너한테 뭘 사 줬어?",model:()=>"He bought cookies and candy.",
+    good:/\b(he|dad|daddy|my dad) bought (me )?(some )?(cookies?|candy|candies|sweets|snacks?)\b/,key:/bought|cookie|candy|candies|sweet/},
+   {id:"u1_when",mk:()=>"저녁 먹고 사탕을 먹었어.",topic:"Unit 1 퀴즈",pic:"🍽️🍬",q:"When did you eat the candy?",ko:"사탕을 언제 먹었어?",model:()=>"I ate the candy after dinner.",
+    good:/\bi ate (the |some |my )?(candy|candies|cookies?|sweets)( and (the )?(candy|cookies))? after dinner\b/,key:/after|dinner|ate/,fix:()=>[[/\bi (8|eight)\b/g,"i ate"]]},
+   {id:"u1_timer",mk:()=>"5분이었어.",topic:"Unit 1 퀴즈",pic:"⏲️",q:"How long was the timer?",ko:"타이머는 몇 분이었어?",model:()=>"It was five minutes.",
+    good:/\b(it was |for )?5 minutes\b/,key:/5|minute/},
+   {id:"u1_slow",mk:()=>"아니. 천천히 걸어갔어.",topic:"Unit 1 퀴즈",pic:"🐢",q:"Did you walk quickly to the bathroom?",ko:"화장실에 빨리 걸어갔어?",model:()=>"No, I didn't. I walked slowly.",
+    good:/\b(no i did not|i walked slowly|no i walked)\b/,key:/no|slow/},
+   {id:"u1_paste",mk:()=>"칫솔에 치약을 짰어.",topic:"Unit 1 퀴즈",pic:"🪥",q:"What did you put on your toothbrush?",ko:"칫솔에 뭘 짰어?",model:()=>"I put toothpaste on my toothbrush.",
+    good:/\bi put (the |some )?toothpaste\b/,key:/paste/}]},
  {id:"friend",e:"🤝",title:"New Friend",desc:"처음 만난 친구랑 인사해요",turns:[
    {id:"s_hello",mk:()=>"나도 만나서 반가워!",topic:"인사",pic:"👋",q:"Hi! Nice to meet you!",ko:"안녕! 만나서 반가워!",model:()=>"Nice to meet you, too!",
     good:/\b(nice to meet you|hi i am [a-z]+|hello i am [a-z]+|my name is [a-z]+)\b/,key:/nice|meet|hi|hello/},
@@ -634,6 +658,11 @@ const SCENES=[
 ];
 /* 출동 미션: 도시에 사건이 생겨요. 대장이 영어로 말하면 로봇이 출동해서 해결해요 */
 const OPS=[
+ {id:"teeth",e:"🍬",title:"Brush, Toki, Brush!",place:"🪥",story:"토키가 사탕을 너무 많이 먹었어요! 양치하게 도와줘요!",steps:[
+  ["토키에게 양치질할 시간이라고 말해요!","It's time to brush your teeth.","It's time to ...","양치질할 시간이야."],
+  ["토키가 '나중에 할게'래요. 양치질해야 한다고 말해요!","You need to brush your teeth.","You need to ...","양치질해야 해."],
+  ["5분 타이머를 맞추겠다고 말해요!","I'll set a timer for five minutes.","I'll set ...","5분 타이머를 맞출게."],
+  ["토키가 꼼꼼하게 양치했어요! 잘했다고 해요!","Good job, Toki!","Good ...","잘했어, 토키!"]]},
  {id:"cat",e:"🐱",title:"Cat in the Tree",place:"🌳",story:"공원 나무 위에 고양이가 갇혔어요!",steps:[
   ["토키에게 공원으로 가자고 해요!","Let's go to the park!","Let's go to ...","공원에 가자!"],
   ["고양이가 나무 위에 있다고 알려 줘요!","The cat is in the tree.","The cat is ...","고양이가 나무 위에 있어."],
@@ -667,14 +696,16 @@ let ALL=Object.values(BY);
 /* ================= 문장 정리·채점 ================= */
 const NUMMAP={zero:"0",one:"1",two:"2",three:"3",four:"4",five:"5",six:"6",seven:"7",eight:"8",nine:"9",ten:"10",eleven:"11",twelve:"12",thirteen:"13",fourteen:"14",fifteen:"15"};
 const CONTR=[[/\bi'm\b/g,"i am"],[/\bit's\b/g,"it is"],[/\bshe's\b/g,"she is"],[/\bhe's\b/g,"he is"],[/\bthat's\b/g,"that is"],[/\bwhat's\b/g,"what is"],[/\bname's\b/g,"name is"],
- [/\bdon't\b/g,"do not"],[/\bdoesn't\b/g,"does not"],[/\bcan't\b/g,"can not"],[/\bcannot\b/g,"can not"],[/\bisn't\b/g,"is not"],[/\baren't\b/g,"are not"],[/\bi've\b/g,"i have"],[/\bthere's\b/g,"there is"]];
+ [/\bdon't\b/g,"do not"],[/\bdoesn't\b/g,"does not"],[/\bcan't\b/g,"can not"],[/\bcannot\b/g,"can not"],[/\bisn't\b/g,"is not"],[/\baren't\b/g,"are not"],[/\bi've\b/g,"i have"],[/\bthere's\b/g,"there is"],
+ [/\bi'll\b/g,"i will"],[/\byou'll\b/g,"you will"],[/\bdidn't\b/g,"did not"],[/\bwasn't\b/g,"was not"],[/\btime's\b/g,"time is"]];
 function norm(s){
   let t=" "+String(s||"").toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z0-9' ]+/g," ")+" ";
   for(const [r,v] of CONTR)t=t.replace(r,v);
   return t.replace(/'/g,"").split(/\s+/).filter(Boolean).map(w=>NUMMAP[w]||(w==="ok"?"okay":w)).join(" ");
 }
 // 로봇 이름·아이 이름은 휴대폰이 자주 다르게 알아들어요 (Toki → turkey 등)
-function nameFix(n){n=(" "+n+" ").replace(/ (turkey|tokey|toky|tokki|talkie|talky|tokyo) /g," toki ");
+function nameFix(n){n=(" "+n+" ").replace(/ (turkey|tokey|toky|tokki|talkie|talky|tokyo) /g," toki ")
+  .replace(/ (emart|imart|email|e mail) /g," e mart ").replace(/ tooth (paste|brush|brushes) /g," tooth$1 ");
   return n.trim()}
 function fixed(item,text){let n=nameFix(norm(text));if(item.fix)for(const [r,v] of item.fix())n=n.replace(r,v);return n.replace(/\s+/g," ").trim()}
 /* 목표 문장의 단어를 하나도 빠짐없이 순서대로 말했는지 봐요 (He ↔ She 처럼 한 단어만 달라도 다시!) */
@@ -1307,9 +1338,28 @@ let lastGame={mode:"quick"};
 const VOICES={T:{n:"Toki",e:"🤖",p:0.6,r:0.82,v:"iom,tpd,iol,male",c:"#2b5cff"},C:{n:"Captain",e:"🧑‍🚀",p:1.65,r:0.92,v:"tpf,iob,sfg,tpc,female",c:"#ff8c42"} /* 예준이 녹음: 평균 높이 약 333Hz (여자 음성 약 200Hz의 1.65배) */,
   M:{n:"Mom",e:"👩",p:1.15,r:0.85,v:"sfg,tpc,iog,female",c:"#ef476f"} /* 엄마 녹음: 약 232Hz */,D:{n:"Max",e:"😜",p:1.15,r:0.92,v:"tpd,iom,iol,male",c:"#7b2cbf"} /* 개구쟁이·악당 역할: 아빠 녹음 약 138Hz (남자 음성 약 120Hz의 1.15배) */,
   R:{n:"Red",e:"🔴",p:0.95,r:0.9,v:"iol,tpd,iom,male",c:"#d62839"},
-  S:{n:"Shop",e:"🧑‍💼",p:0.85,r:0.85,v:"tpd,iom,male",c:"#6a4c93"},K:{n:"Teacher",e:"👩‍🏫",p:1.15,r:0.85,v:"tpc,iog,sfg,female",c:"#12b76a"},N:{n:"Mina",e:"👧",p:1.6,r:0.95,v:"iob,tpf,sfg,female",c:"#ff4fa3"}};
+  S:{n:"Shop",e:"🧑‍💼",p:0.85,r:0.85,v:"tpd,iom,male",c:"#6a4c93"},K:{n:"Teacher",e:"👩‍🏫",p:1.15,r:0.85,v:"tpc,iog,sfg,female",c:"#12b76a"},N:{n:"Mina",e:"👧",p:1.6,r:0.95,v:"iob,tpf,sfg,female",c:"#ff4fa3"},
+  X:{n:"Story",e:"📖",p:1.0,r:0.82,v:"tpc,sfg,iog,female",c:"#5b6b7f"},F:{n:"Dad",e:"👨",p:1.1,r:0.85,v:"tpd,iom,iol,male",c:"#1f7a8c"}};
+// 한국어 조사: 받침 있으면 a, 없으면 b (예준이는 / 대장은)
+const JOSA=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?a:b)};
+const KCAP=()=>S.set.name?CAPN():"대장";
 const CAPN=()=>(S.set.name||"").trim()||"Captain";
 const STORIES=[
+ {id:"unit1",unit:1,from:"2026-12-06",e:"🪥",title:"Time to Brush Your Teeth!",ko:"Unit 1 · 양치질할 시간이야!",lines:[
+  ["X","Dad went to E-Mart to buy vegetables.","아빠는 채소를 사러 이마트에 갔어요."],
+  ["X",()=>"He also bought cookies and candy for "+CAPN()+".",()=>KCAP()+" 주려고 과자와 사탕도 샀어요."],
+  ["C","Wow! Cookies and candy!","와! 과자랑 사탕이다!"],["F","Eat dinner first.","저녁부터 먹어."],["C","Okay!","알았어!"],
+  ["X",()=>"After dinner, "+CAPN()+" ate cookies and candy.",()=>"저녁을 먹고 "+JOSA(KCAP(),"은","는")+" 과자와 사탕을 먹었어요."],
+  ["F","You ate sweets.","단 것을 먹었네."],["F","You need to brush your teeth.","양치질해야 해."],["C","I'll brush my teeth later.","조금 있다가 양치질할게."],
+  ["F","Okay. Five more minutes.","좋아. 5분만 더."],["F","I'll set a timer for five minutes.","5분 타이머를 맞출게."],["C","Okay, Dad!","알았어, 아빠!"],
+  ["X","Five minutes later, the timer rang.","5분 후 타이머가 울렸어요."],["F","Time's up!","시간 다 됐어!"],["C","Already?","벌써?"],
+  ["F","It's time to brush your teeth.","양치질할 시간이야."],
+  ["X",()=>CAPN()+" got up from the sofa.",()=>JOSA(KCAP(),"은","는")+" 소파에서 일어났어요."],
+  ["X","He walked slowly to the bathroom.","화장실로 어슬렁어슬렁 걸어갔어요."],
+  ["F",()=>"Come on, "+CAPN()+"!",()=>"어서, "+KCAP()+"!"],["C","I'm going!","가고 있어!"],
+  ["X",()=>CAPN()+" put toothpaste on his toothbrush.",()=>JOSA(KCAP(),"은","는")+" 칫솔에 치약을 짰어요."],
+  ["X","He started brushing his teeth.","양치질을 시작했어요."],
+  ["F","Brush your teeth carefully.","꼼꼼하게 양치질해."],["C","I'm brushing my teeth carefully!","나 꼼꼼하게 양치질하고 있어!"],["F","Good job!","잘했어!"]]},
  {id:"park",e:"🌳",title:"A Day at the Park",ko:"공원에서 보낸 하루",lines:[
   ["T","Good morning, Captain!","좋은 아침, 대장!"],["C","Good morning, Toki!","좋은 아침, 토키!"],["T","How are you today?","오늘 기분 어때?"],
   ["C","I'm happy. The sun is out!","행복해. 해가 떴어!"],["T","What do you want to do?","뭐 하고 싶어?"],["C","I want to go to the park.","공원에 가고 싶어."],
@@ -1358,7 +1408,9 @@ const STORIES=[
   ["T","What's her name?","그 친구 이름이 뭐야?"],["C","Her name is Mina.","미나야."],["T","I'm so happy for you, Captain.","정말 잘됐다, 대장."],["C","Thank you, Toki. See you tomorrow!","고마워, 토키. 내일 봐!"]]}
 ];
 const val=x=>typeof x==="function"?x():x;
-function todayStory(){const d=new Date(),s=new Date(d.getFullYear(),0,0);return STORIES[Math.floor((d-s)/864e5)%STORIES.length]}
+function todayStory(){const d=new Date(),s=new Date(d.getFullYear(),0,0);
+  const feat=STORIES.filter(x=>x.from&&(d-new Date(x.from+"T00:00:00"))/864e5<7).pop();if(feat)return feat;
+  return STORIES[Math.floor((d-s)/864e5)%STORIES.length]}
 let ST=null; // 지금 듣는 이야기 {story,i,playing,tok,t0}
 function sayV(text,v){ // 인물마다 다른 목소리 (앱이 지원하면)
   if(NATIVE&&typeof NATIVE.speakV==="function")return new Promise(res=>{const id="t"+(++ttsSeq);let done=false;const fin=()=>{if(!done){done=true;res()}};ttsWait[id]=fin;setTimeout(fin,12000);try{NATIVE.speakV(String(text),v.r,v.p,v.v,id)}catch(e){fin()}});
@@ -1368,7 +1420,7 @@ function sayV(text,v){ // 인물마다 다른 목소리 (앱이 지원하면)
 }
 function openStory(story){
   stopSay();ST={story,i:0,playing:false,tok:0,heard:new Set()};
-  $("#stTitle").textContent=story.e+" "+story.title;$("#stKo").textContent=story.ko+" · 약 3분";
+  $("#stTitle").textContent=story.e+" "+story.title;$("#stKo").textContent=story.ko+" · 약 "+Math.max(1,Math.round(story.lines.length*4.5/60))+"분";
   $("#stLines").innerHTML=story.lines.map(([who,en,ko],i)=>{const v=VOICES[who];return `<div class="stl" data-i="${i}"><span class="who" style="background:${v.c}">${v.e} ${esc(who==="C"?CAPN():v.n)}</span><div><div class="en">${esc(val(en))}</div><div class="ko">${esc(val(ko))}</div></div></div>`}).join("");
   $("#stHint").textContent=NATIVE&&typeof NATIVE.speakV!=="function"?"💡 인물마다 다른 목소리는 새 앱(설정의 '앱' 버전 14.2.1 이상)을 설치하면 나와요.":"";
   if(NATIVE&&typeof NATIVE.voices==="function"&&!window.__vlogged){window.__vlogged=1;try{log("음성 목록",{note:NATIVE.voices()})}catch(e){}}
