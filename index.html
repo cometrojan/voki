@@ -235,6 +235,36 @@ body.calling #deco{display:none}
 #call .cb{width:74px;height:74px;border-radius:50%;border:0;background:#ffffff1f;color:#fff;font-size:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
 #call .cb span{font:700 12px system-ui,sans-serif;margin-top:2px}
 #call .cb.end{background:#ef3e4a;width:84px;height:84px;transform:rotate(0)}#call .cb.end{font-size:30px}
+.gearlayer{position:absolute;top:0;height:100%;aspect-ratio:308/560;left:50%;transform:translateX(-50%);pointer-events:none}
+.robotslot .robot .gearlayer{animation:breathe 2.6s ease-in-out infinite;transform-origin:50% 95%}
+@supports not (aspect-ratio:1){.gearlayer{width:55%}}
+.powerpill{margin:8px auto 0;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:9px 16px;background:linear-gradient(135deg,#1f2a44,#3a0ca3);color:#ffe08a;font:400 18px "Jua",sans-serif;box-shadow:0 3px 0 #0d1326}.powerpill b{color:#fff;font-size:20px}
+.gx{position:absolute}.gx svg,.gx img{width:100%;height:auto;display:block;overflow:visible}
+.gx-md{left:37%;top:17%;width:28%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.gx-sw{left:-10%;top:26%;width:22%;transform:rotate(-24deg);transform-origin:50% 90%;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.gx-bl{left:58%;top:13%;width:62%;transform:rotate(-8deg);filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.gx-sh{left:70%;top:35%;width:42%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.gx-bt1{left:-2%;top:92%;width:34%}.gx-bt2{left:64%;top:92%;width:34%}
+.gx .flame{animation:flame .35s ease-in-out infinite alternate;transform-origin:50% 0}
+@keyframes flame{to{opacity:.65;transform:scaleY(.8)}}
+#shop .shtop{display:flex;justify-content:space-between;align-items:center}
+#shop .shhero{background:radial-gradient(120% 90% at 50% 10%,#2b3a67,#141b33 70%);border-radius:24px;padding:14px 10px 12px;color:#fff;text-align:center}
+#shop #shRobot .robot{width:220px;height:250px}
+#shop .pw{font:400 22px "Jua",sans-serif;color:#ffe08a;margin:4px 0 6px}
+.gauge{display:flex;align-items:center;gap:8px;margin:5px 8px;font:700 13px system-ui,sans-serif}
+.gauge b{width:64px;text-align:left;color:#cfd8ff;letter-spacing:.5px}.gauge span{width:28px;text-align:right}
+.gbar{flex:1;height:10px;border-radius:99px;background:#ffffff1f;overflow:hidden}.gbar i{display:block;height:100%;border-radius:99px;transition:width .5s}
+.stabs{display:flex;gap:8px;margin:12px 0 4px}.stab{flex:1;border:2px solid var(--line);background:#fff;border-radius:14px;min-height:46px;font:400 18px "Jua",sans-serif;color:#3b4658}
+.stab.on{background:#1f2a44;color:#fff;border-color:#1f2a44}
+.shh{margin:14px 0 6px;font:400 20px "Jua",sans-serif}
+.shgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shitem{background:#fff;border-radius:18px;padding:10px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;box-shadow:0 2px 0 var(--line);border:2px solid transparent}
+.shitem.on{border-color:#3a86ff;background:#eef4ff}.shitem.lock{opacity:.55}
+.shitem .shpic{height:78px;width:100%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#e8eefc,#fff 70%);border-radius:14px}
+.shitem .shpic svg{max-height:74px;max-width:90%}.shitem b{font:400 17px "Jua",sans-serif}.shitem .mute{font-size:12px}
+.shitem .btn{min-height:38px;width:100%;margin-top:4px}.btn.buy{background:#ffbe0b;color:#3b2a00}.btn[disabled]{opacity:.55}
+.uprow{display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:10px;margin:8px 0;flex-wrap:wrap}
+.uprow b{width:76px;font:700 15px system-ui,sans-serif}.pips{display:flex;gap:3px;flex:1}.pips i{flex:1;height:12px;border-radius:3px;background:#e3e9f5}.pips i.x{background:#f0f0f0;opacity:.5}
 </style>
 </head>
 <body>
@@ -247,6 +277,7 @@ body.calling #deco{display:none}
     <div class="robotslot" id="homeRobot"></div>
     <span class="stagebadge" id="hStage"></span>
     <h1 id="hTitle">Talk with Toki</h1>
+    <button class="powerpill" id="shopBtn">⚡ POWER <b id="hPower">0</b> · 🛠️ 로봇 강화</button>
     <p class="mute" id="hello" style="margin:2px 0 0"></p>
   </div>
   <div class="profbar" id="profBar" hidden></div>
@@ -476,6 +507,12 @@ body.calling #deco{display:none}
 </section>
 
 <!-- ===== 교재 (엄마가 만든 Unit 교재를 순서 그대로) ===== -->
+<section class="screen" id="shop" hidden>
+  <div class="shtop"><button class="btn ghost small" id="shBack">← 홈</button><span class="coinbig">🪙 <b id="shWallet">0</b></span></div>
+  <div class="shhero"><div class="robotslot2" id="shRobot"></div><div class="pw">⚡ POWER <b id="shPower">0</b></div><div id="shStats"></div></div>
+  <div class="stabs"><button class="stab" data-t="gear">🛡️ 장비 상점</button><button class="stab" data-t="up">⚡ 능력치 강화</button></div>
+  <div id="shBody"></div>
+</section>
 <section class="screen" id="book" hidden>
   <div class="top"><span class="pill" id="bkPill">📘 English Book</span><button class="btn ghost small" id="bkBack" aria-label="닫기">✕</button></div>
   <div id="bkBody"></div>
@@ -573,7 +610,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
 </script>
 <script>
 {
-const APP_VER="16.0.1";
+const APP_VER="17.0";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1105,7 +1142,7 @@ const robotNode=kind=>{
   const d=document.createElement("div");d.className="robot k-"+c.id;
   d.innerHTML=`<img class="bot" alt="" src="${ROBOT_IMG[c.id]}"><div class="speedl"></div><img class="car" alt="" src="${ROBOT_IMG["car_"+c.id]}"><div class="fx"></div>`;
   return d};
-function mountRobots(){document.querySelectorAll(".robotslot").forEach(s=>{s.innerHTML="";s.appendChild(robotNode())})}
+function mountRobots(){document.querySelectorAll(".robotslot").forEach(s=>{s.innerHTML="";s.appendChild(robotNode())});try{gearMount()}catch(e){}}
 /* 변신: 충전 → 조각으로 분해 → 섬광 → 자동차 조립 → 질주 → 다시 로봇 */
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function anim(el,k,o){return el.animate(k,{fill:"forwards",...o}).finished.catch(()=>{})}
@@ -1130,7 +1167,7 @@ async function transformOne(r){
   const bot=r.querySelector(".bot"),car=r.querySelector(".car"),fx=r.querySelector(".fx"),sl=r.querySelector(".speedl");
   if(!bot||!car||!fx){r._busy=false;return}
   if(RM){bot.style.opacity=0;car.style.opacity=1;await sleep(900);bot.style.opacity=1;car.style.opacity=0;r._busy=false;return}
-  bot.style.animation="none";
+  bot.style.animation="none";const gl=r.querySelector(".gearlayer");if(gl)gl.style.visibility="hidden";
   // 1. 에너지 충전 (몸이 떨리며 빛나요)
   await anim(bot,[{transform:"none",filter:"brightness(1)"},{transform:"translateX(-3px) scale(1.02)",filter:"brightness(1.4) drop-shadow(0 0 10px #29e6ff)"},{transform:"translateX(3px) scale(1.03)"},{transform:"translateX(-3px) scale(1.04)"},{transform:"translateX(2px) scale(1.05)",filter:"brightness(2) drop-shadow(0 0 22px #29e6ff)"}],{duration:420,easing:"linear"});
   // 2. 조각으로 분해되며 가운데로 모여요
@@ -1152,7 +1189,7 @@ async function transformOne(r){
   await Promise.all(back.map((d,i)=>anim(d,[{transform:`translate(0,40px) rotate(${-d._v.rot}deg) scale(.15)`,opacity:0,filter:"brightness(3)"},{transform:`translate(${-d._v.x*.6}px,0) rotate(${-d._v.rot*.3}deg) scale(.95)`,opacity:1,offset:.6},{transform:"none",opacity:1,filter:"brightness(1)"}],{duration:480,delay:(4-i)*35,easing:"cubic-bezier(.2,1,.4,1)"})));
   bot.style.opacity=1;back.forEach(d=>d.remove());
   await anim(bot,[{transform:"none",filter:"brightness(2) drop-shadow(0 0 24px #29e6ff)"},{transform:"translateY(-14px) scale(1.06)",offset:.35},{transform:"none",filter:"drop-shadow(0 6px 8px rgba(10,20,50,.35))"}],{duration:650,easing:"ease-out"});
-  bot.getAnimations().forEach(a=>a.cancel());car.getAnimations().forEach(a=>a.cancel());car.style.opacity="";bot.style.animation="";r._busy=false;
+  bot.getAnimations().forEach(a=>a.cancel());car.getAnimations().forEach(a=>a.cancel());car.style.opacity="";bot.style.animation="";if(gl)gl.style.visibility="";r._busy=false;
 }
 function transform(){robots(r=>{if(r.offsetParent)transformOne(r)})}
 /* 가끔 혼자 폴짝 뛰거나 몸을 흔들어요 */
@@ -1160,7 +1197,7 @@ setInterval(()=>{if(RM)return;robots(r=>{if(r._busy||!r.offsetParent||r.classLis
   const b=r.querySelector(".bot");if(!b)return;
   const k=Math.random()<.5?[{transform:"none"},{transform:"translateY(-16px) rotate(-3deg)",offset:.35},{transform:"translateY(0) scale(1.03,.97)",offset:.7},{transform:"none"}]:[{transform:"none"},{transform:"rotate(-4deg)"},{transform:"rotate(4deg)"},{transform:"none"}];
   b.animate(k,{duration:700,easing:"ease-in-out"})})},4500);
-function show(id){if(id==="home"&&pendingReload){location.reload();return}["home","play","result","story","book","call"].forEach(s=>$("#"+s).hidden=s!==id);window.scrollTo(0,0)}
+function show(id){if(id==="home"&&pendingReload){location.reload();return}["home","play","result","story","book","call","shop"].forEach(s=>$("#"+s).hidden=s!==id);window.scrollTo(0,0)}
 function charCard(c,{sel,lock}={}){
   const d=document.createElement("button");d.className="char"+(sel?" sel":"")+(lock?" lock":"");d.dataset.c=c.id;
   d.style.cssText=`--c1:${c.c[0]};--c1d:${c.c[1]};--c2:${c.c[2]};--c2d:${c.c[3]}`;
@@ -1171,7 +1208,7 @@ function charCard(c,{sel,lock}={}){
 function renderHome(){
   applyLook();
   const t=S.total,lv=level(t),td=S.days[today()]||0;
-  $("#hCoins").textContent=t;$("#hLevel").textContent="Level "+lv;
+  $("#hCoins").textContent=wallet();try{$("#hPower").textContent=robotPower();gearMount()}catch(e){}$("#hLevel").textContent="Level "+lv;
   $("#hNext").textContent="Next level: "+(lv*LVSTEP-t)+"🪙";
   $("#hBar").style.width=((t%LVSTEP)/LVSTEP*100)+"%";
   $("#hToday").textContent="Today "+Math.min(td,50)+" / 50 "+(td>=50?"🎁 Opened!":"🎁");
@@ -1278,7 +1315,7 @@ function nextBoss(first){
 }
 function drawBoss(){const b=G.boss;$("#bossHp").style.width=(b.hp/b.max*100)+"%";$("#bossHpT").textContent="HP "+b.hp}
 function hit(n){
-  if(!G||G.mode!=="quick"||!G.boss||G.boss.hp<=0)return;const b=G.boss,g=G;
+  if(!G||G.mode!=="quick"||!G.boss||G.boss.hp<=0)return;const b=G.boss,g=G;try{n+=Math.floor(robotStats().power/10)}catch(e){} // 로봇 POWER가 셀수록 공격이 세져요
   const from=$("#playRobot").getBoundingClientRect(),to=$("#bossImg").getBoundingClientRect();
   const z=document.createElement("div");z.className="bolt";z.textContent=n>=15?"⚡":"✨";document.body.appendChild(z);
   const x0=from.left+from.width/2-20,y0=from.top+from.height/2-20,x1=to.left+to.width/2-20,y1=to.top+to.height/2-20;
@@ -1941,15 +1978,15 @@ async function syncNow(quiet){
     const path="profiles/"+PROF.cur+".json";
     for(let a=0;a<3;a++){
       const f=await ghRepoGet(path),R=f?f.json:{};R.devices=R.devices||{};
-      const base=JSON.parse(localStorage.getItem(baseKey())||'{"total":0,"games":0,"days":{},"sec":{}}');
-      const own={total:S.total-base.total,games:S.games-base.games,days:addMap(S.days,base.days,-1),sec:addMap(S.sec,base.sec,-1),
+      const base=JSON.parse(localStorage.getItem(baseKey())||'{"total":0,"games":0,"days":{},"sec":{}}');gearState();
+      const own={total:S.total-base.total,games:S.games-base.games,spent:(S.spent||0)-(base.spent||0),upg:addMap(S.upg,base.upg||{},-1),owned:S.owned,equip:S.equip,eqAt:S.eqAt||0,days:addMap(S.days,base.days,-1),sec:addMap(S.sec,base.sec,-1),
         stamps:S.stamps,bestStage:S.bestStage,items:S.items,units:UDONE,at:Date.now()};
       if(realName(S.set.name))R.name=realName(S.set.name);else if(realName(R.name)){S.set.name=realName(R.name)}R.devices[DEV]=own;R.id=PROF.cur;
-      const oth={total:0,games:0,days:{},sec:{}};let stamps={...S.stamps},best=S.bestStage||0,items={...S.items},units={...UDONE};
-      for(const [d,v] of Object.entries(R.devices)){if(d===DEV)continue;oth.total+=v.total||0;oth.games+=v.games||0;oth.days=addMap(oth.days,v.days);oth.sec=addMap(oth.sec,v.sec);
+      const oth={total:0,games:0,days:{},sec:{},spent:0,upg:{}};let owned={...S.owned},eq=S.equip,eqAt=S.eqAt||0,stamps={...S.stamps},best=S.bestStage||0,items={...S.items},units={...UDONE};
+      for(const [d,v] of Object.entries(R.devices)){if(d===DEV)continue;oth.total+=v.total||0;oth.games+=v.games||0;oth.days=addMap(oth.days,v.days);oth.sec=addMap(oth.sec,v.sec);oth.spent+=v.spent||0;oth.upg=addMap(oth.upg,v.upg||{});Object.assign(owned,v.owned||{});if((v.eqAt||0)>eqAt){eqAt=v.eqAt;eq=v.equip||{}}
         Object.assign(stamps,v.stamps||{});best=Math.max(best,v.bestStage||0);items=mergeItems(items,v.items);Object.assign(units,v.units||{})}
       if(!await ghRepoPut(path,R,f&&f.sha,"progress "+PROF.cur))continue;
-      S.total=own.total+oth.total;S.games=own.games+oth.games;S.days=addMap(own.days,oth.days);S.sec=addMap(own.sec,oth.sec);
+      S.total=own.total+oth.total;S.games=own.games+oth.games;S.days=addMap(own.days,oth.days);S.sec=addMap(own.sec,oth.sec);S.spent=own.spent+oth.spent;S.upg=addMap(own.upg,oth.upg);S.owned=owned;S.equip={...eq};S.eqAt=eqAt;
       S.stamps=stamps;S.bestStage=best;S.items=items;while(S.stickers.length<level(S.total)-1)S.stickers.push(STICKERS[S.stickers.length%STICKERS.length]);
       Object.assign(UDONE,units);ls.set(UKEY,JSON.stringify(UDONE));
       try{localStorage.setItem(baseKey(),JSON.stringify(oth))}catch(e){}
@@ -2079,6 +2116,103 @@ $("#cSubBtn").onclick=()=>{$("#cSub").classList.toggle("off")};
 $("#ckSave").onclick=()=>{const k=$("#ckKey").value.trim();try{if(k&&!k.startsWith("●"))localStorage.setItem(CK_KEY,k);if(!k)localStorage.removeItem(CK_KEY);localStorage.setItem(CK_MODEL,$("#ckModel").value)}catch(e){}anthropicClient=null;renderCallSet();$("#ckState").textContent="저장했어요 ✓"};
 function renderCallSet(){const k=$("#ckKey");if(!k)return;k.value=localStorage.getItem(CK_KEY)?"●●●●●●●● (저장됨)":"";$("#ckModel").value=localStorage.getItem(CK_MODEL)||"claude-opus-5-5"}
 renderCallSet();
+/* ================= 🛠️ 로봇 강화: 메달 목걸이 · 장비 상점 · 능력치 =================
+   레벨·메달·로봇 친구는 '모은 코인'(S.total) 기준 그대로. 상점에서 쓰는 건 '지갑' = 모은 코인 − 쓴 코인(S.spent) */
+const wallet=()=>Math.max(0,(S.total||0)-(S.spent||0));
+const GEAR=[ // slot: sword(손) · blaster(어깨) · shield(팔) · boots(발). lv = 필요한 레벨(메달 등급)
+ {id:"sw1",slot:"sword",n:"Steel Blade",ko:"강철 검",t:1,lv:2,price:120,st:{power:10},c:["#f4f7fb","#9aa7b8","#4b5565"],glow:""},
+ {id:"sw2",slot:"sword",n:"Plasma Saber",ko:"플라스마 세이버",t:2,lv:5,price:300,st:{power:20},c:["#e9fdff","#3fd8ff","#0a6d8f"],glow:"#3fd8ff"},
+ {id:"sw3",slot:"sword",n:"Thunder Blade",ko:"썬더 블레이드",t:3,lv:8,price:600,st:{power:30},c:["#fff7c2","#ffc21a","#8a5a00"],glow:"#ffd54a"},
+ {id:"sw4",slot:"sword",n:"Nova Edge",ko:"노바 엣지",t:4,lv:11,price:1000,st:{power:40},c:["#ffe3f6","#ff4fd8","#6a0b8f"],glow:"#ff6be6"},
+ {id:"bl1",slot:"blaster",n:"Ion Blaster",ko:"이온 블래스터",t:1,lv:3,price:150,st:{power:8,speed:2},c:["#dfe6f0","#6b7a90","#2a3346"],glow:"#3fd8ff"},
+ {id:"bl2",slot:"blaster",n:"Pulse Cannon",ko:"펄스 캐논",t:2,lv:6,price:350,st:{power:18,speed:2},c:["#e8ecf5","#59657d","#1d2436"],glow:"#ff9a3c"},
+ {id:"bl3",slot:"blaster",n:"Star Railgun",ko:"스타 레일건",t:3,lv:9,price:700,st:{power:28,speed:2},c:["#fff4d6","#c9a24a","#4a3410"],glow:"#ffe14a"},
+ {id:"sh1",slot:"shield",n:"Guard Shield",ko:"가드 실드",t:1,lv:2,price:120,st:{defense:10},c:["#f4f7fb","#9aa7b8","#4b5565"],glow:""},
+ {id:"sh2",slot:"shield",n:"Energy Shield",ko:"에너지 실드",t:2,lv:5,price:300,st:{defense:20},c:["#e9fdff","#3fd8ff","#0a6d8f"],glow:"#3fd8ff"},
+ {id:"sh3",slot:"shield",n:"Hex Barrier",ko:"헥스 배리어",t:3,lv:8,price:600,st:{defense:30},c:["#fff7c2","#ffc21a","#8a5a00"],glow:"#ffd54a"},
+ {id:"bt1",slot:"boots",n:"Turbo Boots",ko:"터보 부츠",t:1,lv:2,price:120,st:{speed:10},c:["#dfe6f0","#6b7a90","#2a3346"],glow:"#3fd8ff"},
+ {id:"bt2",slot:"boots",n:"Rocket Boots",ko:"로켓 부츠",t:2,lv:5,price:300,st:{speed:20},c:["#ffe9d6","#ff7a2f","#7a2a00"],glow:"#ff9a3c"},
+ {id:"bt3",slot:"boots",n:"Hyper Jets",ko:"하이퍼 제트",t:3,lv:8,price:600,st:{speed:30},c:["#e9fdff","#7b8cff","#2a2f7a"],glow:"#8fa2ff"}];
+const SLOTS=[["sword","⚔️ 검"],["blaster","🔫 블래스터"],["shield","🛡️ 방패"],["boots","👢 강화 신발"]];
+const STATS=[["power","POWER","#ff5a5f"],["speed","SPEED","#3fd8ff"],["defense","DEFENSE","#ffc21a"],["skill","SKILL","#12b76a"]];
+const UPG_MAX=10,upgCost=lv=>40+30*lv,upgCap=()=>Math.min(UPG_MAX,1+level(S.total||0)); // 공부해서 레벨이 오를수록 더 강화할 수 있어요
+const gearOf=id=>GEAR.find(g=>g.id===id);
+function gearState(){S.owned=S.owned||{};S.equip=S.equip||{};S.upg=S.upg||{};return S}
+function skillPts(){const goods=Object.values(S.items||{}).filter(r=>r&&r.st==="good").length;return Math.min(100,goods*3+Object.keys(S.stamps||{}).length*2)} // 잘 말한 문장·도장이 많을수록
+function robotStats(){gearState();const o={power:0,speed:0,defense:0,skill:skillPts()};
+  for(const k of ["power","speed","defense"])o[k]+=(S.upg[k]||0)*5;
+  for(const slot in S.equip){const g=gearOf(S.equip[slot]);if(g)for(const k in g.st)o[k]+=g.st[k]}
+  for(const k in o)o[k]=Math.min(100,o[k]);return o}
+const robotPower=()=>{const s=robotStats();return s.power+s.speed+s.defense+s.skill};
+/* 장비 그림 (SVG). 나중에 Gemini 그림이 생기면 GEAR_IMG[id]에 넣으면 그걸 써요 */
+const GEAR_IMG={};
+function gearSvg(g,uid,jet){const [hi,mid,dk]=g.c,id="g"+uid+g.id,glow=g.glow;
+  const gl=glow?`<filter id="${id}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`:"";
+  const grad=`<linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${hi}"/><stop offset=".5" stop-color="${mid}"/><stop offset="1" stop-color="${dk}"/></linearGradient>`;
+  if(GEAR_IMG[g.id])return `<img src="${GEAR_IMG[g.id]}" alt="">`;
+  if(g.slot==="sword")return `<svg viewBox="0 0 40 130"><defs>${grad}${gl}</defs>
+   <g ${glow?`filter="url(#${id}f)"`:""}><path d="M20 2 L27 14 L26 88 L20 94 L14 88 L13 14Z" fill="url(#${id}m)" stroke="${dk}" stroke-width="1"/><path d="M20 6 L20 90" stroke="#fff" stroke-opacity=".7" stroke-width="1.4"/>
+   ${g.t>=3?`<path d="M17 30 l6 10 -5 0 6 12" stroke="#fff" stroke-width="1.6" fill="none"/>`:""}</g>
+   <path d="M4 94 h32 l-4 7 h-24z" fill="#2a3142" stroke="${mid}" stroke-width="1.5"/><circle cx="20" cy="97" r="3" fill="${glow||mid}"/>
+   <rect x="16.5" y="101" width="7" height="20" rx="2" fill="#1b2233"/><path d="M16.5 106h7M16.5 111h7M16.5 116h7" stroke="${mid}" stroke-width="1"/><circle cx="20" cy="124" r="4" fill="url(#${id}m)"/></svg>`;
+  if(g.slot==="blaster")return `<svg viewBox="0 0 130 60"><defs>${grad}${gl}</defs>
+   <rect x="8" y="18" width="78" height="22" rx="7" fill="url(#${id}m)" stroke="${dk}" stroke-width="1.2"/>
+   <rect x="84" y="22" width="${g.t>=2?36:28}" height="${g.t>=3?8:12}" rx="3" fill="#2a3142" stroke="${mid}" stroke-width="1"/>
+   ${g.t>=3?`<rect x="84" y="33" width="36" height="5" rx="2" fill="#2a3142" stroke="${mid}"/>`:""}
+   <rect x="20" y="38" width="16" height="16" rx="4" fill="#2a3142" transform="skewX(-12)"/>
+   <circle cx="46" cy="29" r="7" fill="${glow}" ${`filter="url(#${id}f)"`}/><circle cx="46" cy="29" r="3" fill="#fff"/>
+   <path d="M14 23h26" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
+   <circle cx="${g.t>=2?122:114}" cy="${g.t>=3?26:28}" r="4" fill="${glow}" filter="url(#${id}f)"/></svg>`;
+  if(g.slot==="shield")return `<svg viewBox="0 0 80 100"><defs>${grad}${gl}</defs>
+   <g ${glow?`filter="url(#${id}f)"`:""}><path d="M40 3 L74 15 V48 C74 72 58 88 40 97 C22 88 6 72 6 48 V15Z" fill="url(#${id}m)" stroke="${dk}" stroke-width="2"/></g>
+   <path d="M40 12 L66 21 V48 C66 67 54 80 40 87 C26 80 14 67 14 48 V21Z" fill="${dk}" fill-opacity=".35" stroke="${hi}" stroke-opacity=".8" stroke-width="1.5"/>
+   ${g.t>=3?`<path d="M40 30 l12 7 v14 l-12 7 -12 -7 v-14z" fill="none" stroke="#fff" stroke-width="2"/>`:""}
+   <path d="M44 28 l-10 17 h7 l-4 16 12 -19 h-7z" fill="#fff" fill-opacity=".9"/><path d="M14 20 L30 14" stroke="#fff" stroke-opacity=".7" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+  const fl=`<linearGradient id="${id}fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${glow}"/><stop offset="1" stop-color="${glow}" stop-opacity="0"/></linearGradient>`,L=g.t>=3?30:g.t>=2?24:16;
+  if(jet)return `<svg viewBox="0 0 60 50"><defs>${fl}${gl}</defs><ellipse cx="30" cy="6" rx="26" ry="5" fill="${glow}" fill-opacity=".55" filter="url(#${id}f)"/>
+   <path class="flame" d="M10 6 h16 l-8 ${L}z M34 6 h16 l-8 ${L}z" fill="url(#${id}fl)" filter="url(#${id}f)"/></svg>`;
+  return `<svg viewBox="0 0 80 84"><defs>${grad}${fl}${gl}</defs>
+   <path d="M18 4 h24 l2 30 l22 9 c7 3 10 8 10 13 v6 h-62 z" fill="url(#${id}m)" stroke="${dk}" stroke-width="1.6" stroke-linejoin="round"/>
+   <path d="M22 10h18M22 18h18" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/><path d="M44 36 l14 6" stroke="${dk}" stroke-width="2"/>
+   <circle cx="31" cy="27" r="4" fill="${glow}" filter="url(#${id}f)"/><rect x="12" y="62" width="66" height="7" rx="3" fill="#2a3142"/>
+   <path class="flame" d="M22 69 h14 l-7 ${L/1.6+4}z M52 69 h14 l-7 ${L/1.6+4}z" fill="url(#${id}fl)" filter="url(#${id}f)"/></svg>`}
+let gearUid=0;
+// 홈·상점 로봇 위에 메달과 장비를 얹어요 (로봇 그림 비율 308:560 기준 위치)
+function gearLayer(){gearState();const lv=level(S.total||0),u=++gearUid,eq=S.equip,h=[];
+  const put=(slot,cls)=>{const g=gearOf(eq[slot]);if(g)h.push(`<div class="gx ${cls}">${gearSvg(g,u+slot)}</div>`)};
+  put("blaster","gx-bl");put("shield","gx-sh");put("sword","gx-sw");
+  const b=gearOf(eq.boots);if(b){h.push(`<div class="gx gx-bt1">${gearSvg(b,u+"b1",1)}</div><div class="gx gx-bt2">${gearSvg(b,u+"b2",1)}</div>`)}
+  if(lv>=2)h.push(`<div class="gx gx-md">${medalSvg(lv,40)}</div>`);
+  return `<div class="gearlayer">${h.join("")}</div>`}
+function gearMount(sel){document.querySelectorAll(sel||"#homeRobot .robot,#playRobot .robot").forEach(r=>{r.querySelector(".gearlayer")?.remove();r.insertAdjacentHTML("beforeend",gearLayer());const b=r.querySelector(".bot");if(b&&!r._busy){b.style.animation="none";void b.offsetWidth;b.style.animation=""}})}
+/* 상점 화면 */
+let shopTab="gear";
+function openShop(){show("shop");renderShop()}
+function renderShop(){gearState();const lv=level(S.total||0),st=robotStats();
+  $("#shWallet").textContent=wallet();$("#shPower").textContent=robotPower();
+  const slot=$("#shRobot");if(!slot.querySelector(".robot")){slot.innerHTML="";slot.appendChild(robotNode())}gearMount("#shRobot .robot");
+  $("#shStats").innerHTML=STATS.map(([k,n,c])=>`<div class="gauge"><b>${n}</b><div class="gbar"><i style="width:${st[k]}%;background:${c}"></i></div><span>${st[k]}</span></div>`).join("");
+  document.querySelectorAll("#shop .stab").forEach(b=>b.classList.toggle("on",b.dataset.t===shopTab));
+  const tierName=l=>medalInfo(l).name.split(" ")[0];
+  if(shopTab==="gear")$("#shBody").innerHTML=SLOTS.map(([slot,label])=>`<h3 class="shh">${label}</h3><div class="shgrid">`+GEAR.filter(g=>g.slot===slot).map(g=>{
+      const own=S.owned[g.id],on=S.equip[slot]===g.id,lock=lv<g.lv;
+      const btn=lock?`<button class="btn small" disabled>🔒 ${tierName(g.lv)} 메달</button>`:on?`<button class="btn ghost small" data-uneq="${slot}">✓ 장착 중</button>`:own?`<button class="btn blue small" data-eq="${g.id}">장착하기</button>`:`<button class="btn small buy" data-buy="${g.id}" ${wallet()<g.price?"disabled":""}>🪙 ${g.price}</button>`;
+      return `<div class="shitem${on?" on":""}${lock?" lock":""}"><div class="shpic">${gearSvg(g,"s"+g.id)}</div><b>${esc(g.n)}</b><span class="mute">${esc(g.ko)} · ${Object.entries(g.st).map(([k,v])=>k.toUpperCase()+" +"+v).join(" ")}</span>${btn}</div>`}).join("")+`</div>`).join("");
+  else $("#shBody").innerHTML=`<p class="mute" style="margin:4px 0 8px">코인으로 능력치를 올려요. 레벨이 오를수록(공부를 많이 할수록) 더 높이 강화할 수 있어요. 지금 최대 ${upgCap()}단계 · SKILL은 잘 말한 문장과 도장으로 저절로 올라요.</p>`+
+    STATS.filter(s=>s[0]!=="skill").map(([k,n,c])=>{const l=S.upg[k]||0,cap=upgCap(),cost=upgCost(l);
+      return `<div class="uprow"><b style="color:${c}">${n}</b><span class="pips">${[...Array(UPG_MAX)].map((_,i)=>`<i class="${i<l?"on":i<cap?"":"x"}" style="${i<l?"background:"+c:""}"></i>`).join("")}</span>${l>=UPG_MAX?'<span class="mute">MAX</span>':l>=cap?'<span class="mute">🔒 레벨 업 필요</span>':`<button class="btn small buy" data-up="${k}" ${wallet()<cost?"disabled":""}>+5 · 🪙 ${cost}</button>`}</div>`}).join("");
+}
+document.addEventListener("click",e=>{const b=e.target.closest("#shop [data-buy],#shop [data-eq],#shop [data-uneq],#shop [data-up],#shop .stab");if(!b)return;gearState();
+  if(b.dataset.t){shopTab=b.dataset.t;return renderShop()}
+  if(b.dataset.buy){const g=gearOf(b.dataset.buy);if(!g||S.owned[g.id]||wallet()<g.price||level(S.total)<g.lv)return;S.spent=(S.spent||0)+g.price;S.owned[g.id]=1;S.equip[g.slot]=g.id;S.eqAt=Date.now();save();ding(3);log("상점 구매",{note:g.id});
+    say(g.n+"! Equipped!",0.9)}
+  else if(b.dataset.eq){const g=gearOf(b.dataset.eq);if(g&&S.owned[g.id]){S.equip[g.slot]=g.id;S.eqAt=Date.now();save();ding(1)}}
+  else if(b.dataset.uneq){delete S.equip[b.dataset.uneq];S.eqAt=Date.now();save()}
+  else if(b.dataset.up){const k=b.dataset.up,l=S.upg[k]||0,cost=upgCost(l);if(l>=upgCap()||wallet()<cost)return;S.spent=(S.spent||0)+cost;S.upg[k]=l+1;save();ding(2);log("강화",{note:k+" "+(l+1)});
+    say(k.toUpperCase()+" up!",0.9)}
+  renderShop()});
+$("#shopBtn").onclick=openShop;$("#shBack").onclick=()=>{renderHome();show("home")};
+
 // 안드로이드 뒤로 가기: 앱을 끄지 않고 메인 화면으로 돌아가요 (홈에서 누를 때만 앱이 꺼져요)
 window.__popoBack=()=>{try{
   if(!$("#call").hidden){endCall(false);renderHome();show("home");return true}
