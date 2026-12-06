@@ -242,6 +242,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 
   <!-- 부모님 메뉴: 아이 눈에 안 띄게, 아래 ⚙️를 길게(1초) 누르면 열려요 -->
   <div style="text-align:center;margin:18px 0 4px"><button class="btn ghost small" id="gear" style="opacity:.35;box-shadow:none;background:transparent" aria-label="설정">⚙️</button></div>
+  <p id="appUpd" hidden style="text-align:center;font-size:12px;margin:0 0 8px"><a id="appUpdA" style="color:#9aa3b2;text-decoration:underline"></a></p>
   <div id="parentArea" hidden>
 
   <details class="card" id="maker">
@@ -428,7 +429,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 
 <script>
 {
-const APP_VER="14.3.1";
+const APP_VER="14.3.2";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -989,7 +990,7 @@ setInterval(()=>{if(RM)return;robots(r=>{if(r._busy||!r.offsetParent||r.classLis
   const b=r.querySelector(".bot");if(!b)return;
   const k=Math.random()<.5?[{transform:"none"},{transform:"translateY(-16px) rotate(-3deg)",offset:.35},{transform:"translateY(0) scale(1.03,.97)",offset:.7},{transform:"none"}]:[{transform:"none"},{transform:"rotate(-4deg)"},{transform:"rotate(4deg)"},{transform:"none"}];
   b.animate(k,{duration:700,easing:"ease-in-out"})})},4500);
-function show(id){["home","play","result","story"].forEach(s=>$("#"+s).hidden=s!==id);window.scrollTo(0,0)}
+function show(id){if(id==="home"&&pendingReload){location.reload();return}["home","play","result","story"].forEach(s=>$("#"+s).hidden=s!==id);window.scrollTo(0,0)}
 function charCard(c,{sel,lock}={}){
   const d=document.createElement("button");d.className="char"+(sel?" sel":"")+(lock?" lock":"");d.dataset.c=c.id;
   d.style.cssText=`--c1:${c.c[0]};--c1d:${c.c[1]};--c2:${c.c[2]};--c2d:${c.c[3]}`;
@@ -1567,8 +1568,24 @@ $("#helpBtn").onclick=()=>{if(!G||G.phase!=="answer")return;listenCancelled=true
 $("#nextBtn").onclick=()=>{if(G){listenCancelled=true;if(stopCurrent)stopCurrent();nextItem()}};
 $("#quitBtn").onclick=()=>{if(!G)return;tick();finish(false)};
 $("#rKnown").parentElement.addEventListener("click",e=>{const b=e.target.closest(".say");if(b)say(b.dataset.t,0.8)});
+// 안드로이드 뒤로 가기: 앱을 끄지 않고 메인 화면으로 돌아가요 (홈에서 누를 때만 앱이 꺼져요)
+window.__popoBack=()=>{try{
+  if(!$("#story").hidden){$("#stBack").click();return true}
+  if(!$("#play").hidden){if(G)$("#quitBtn").click();else{renderHome();show("home")}return true}
+  if(!$("#result").hidden){$("#homeBtn").click();return true}
+  const a=$("#parentArea");if(a&&!a.hidden){a.hidden=true;window.scrollTo(0,0);return true}
+  if($("#home").hidden){stopSay();renderHome();show("home");return true} // 다른 화면(예: 새로 생길 메뉴)도 메인으로
+ }catch(e){}return false};
 /* 클라우드 콘텐츠 정보 (안드로이드 앱 안에서만) */
 function contentInfo(){try{return NATIVE&&NATIVE.contentInfo?JSON.parse(NATIVE.contentInfo()):null}catch(e){return null}}
+// 새 앱(APK)이 나오면 홈 맨 아래에 작게 알려줘요 (부모님용). 누르면 브라우저에서 voki.apk를 받아요
+const LATEST_APP="14.3.2",APK_URL="https://github.com/cometrojan/voki/raw/main/voki.apk";
+const verLt=(a,b)=>{a=String(a).split(".").map(Number);b=String(b).split(".").map(Number);for(let i=0;i<3;i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x<y}return false};
+function checkAppUpd(){const ci=contentInfo(),el=$("#appUpd");if(!el)return;const need=!!(ci&&verLt(ci.shell||"0",LATEST_APP));el.hidden=!need;
+  if(need){const a=$("#appUpdA");a.href=APK_URL;a.textContent="🔄 새 앱이 나왔어요 ("+LATEST_APP+", 지금 "+(ci.shell||"?")+") · 눌러서 설치"}}
+// 앱이 뒤에 켜져 있다가 새 콘텐츠를 받으면: 홈 화면이면 바로, 아니면 홈으로 돌아올 때 새로 불러요
+var pendingReload=false;window.__popoNewContent=()=>{if(!$("#home").hidden)location.reload();else pendingReload=true};
+setTimeout(checkAppUpd,0);
 function renderContent(){const ci=contentInfo();if(!ci){$("#cInfo").textContent="브라우저에서는 이 파일이 바로 쓰여요.";return}
   const when=ci.at?new Date(ci.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"";
   $("#cInfo").textContent=(ci.source==="cloud"?"✅ 방금 클라우드에서 받은 최신 콘텐츠예요":ci.source==="cache"?"📦 인터넷이 안 돼서 마지막으로 받은 콘텐츠를 쓰는 중이에요":"📱 앱에 들어 있는 기본 콘텐츠를 쓰는 중이에요")+(when?" ("+when+")":"")+" · 콘텐츠 "+APP_VER+" · 앱 "+(ci.shell||"");
