@@ -428,7 +428,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 
 <script>
 {
-const APP_VER="14.2.1";
+const APP_VER="14.2.2";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1304,7 +1304,7 @@ let lastGame={mode:"quick"};
 
 /* ================= 오늘의 이야기: 약 3분짜리 대화를 처음부터 끝까지 들어요 ================= */
 // v: 원하는 구글 음성 이름(앞쪽부터). 남자 iom/tpd/iol, 여자 sfg/tpc/tpf/iob/iog. 아이 목소리는 여자 음성을 높고 빠르게 해서 만들어요
-const VOICES={T:{n:"Toki",e:"🤖",p:0.6,r:0.82,v:"iom,tpd,iol,male",c:"#2b5cff"},C:{n:"Captain",e:"🧑‍🚀",p:1.5,r:0.95,v:"tpf,iob,sfg,tpc,female",c:"#ff8c42"},
+const VOICES={T:{n:"Toki",e:"🤖",p:0.6,r:0.82,v:"iom,tpd,iol,male",c:"#2b5cff"},C:{n:"Captain",e:"🧑‍🚀",p:1.65,r:0.92,v:"tpf,iob,sfg,tpc,female",c:"#ff8c42"} /* 예준이 녹음: 평균 높이 약 333Hz (여자 음성 약 200Hz의 1.65배) */,
   M:{n:"Mom",e:"👩",p:1.05,r:0.85,v:"sfg,tpc,iog,female",c:"#ef476f"},R:{n:"Red",e:"🔴",p:0.95,r:0.9,v:"iol,tpd,iom,male",c:"#d62839"},
   S:{n:"Shop",e:"🧑‍💼",p:0.85,r:0.85,v:"tpd,iom,male",c:"#6a4c93"},K:{n:"Teacher",e:"👩‍🏫",p:1.0,r:0.82,v:"tpc,iog,sfg,female",c:"#12b76a"},N:{n:"Mina",e:"👧",p:1.6,r:0.95,v:"iob,tpf,sfg,female",c:"#ff4fa3"}};
 const CAPN=()=>(S.set.name||"").trim()||"Captain";
