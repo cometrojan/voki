@@ -428,7 +428,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 
 <script>
 {
-const APP_VER="14.2.2";
+const APP_VER="14.2.3";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1305,8 +1305,9 @@ let lastGame={mode:"quick"};
 /* ================= 오늘의 이야기: 약 3분짜리 대화를 처음부터 끝까지 들어요 ================= */
 // v: 원하는 구글 음성 이름(앞쪽부터). 남자 iom/tpd/iol, 여자 sfg/tpc/tpf/iob/iog. 아이 목소리는 여자 음성을 높고 빠르게 해서 만들어요
 const VOICES={T:{n:"Toki",e:"🤖",p:0.6,r:0.82,v:"iom,tpd,iol,male",c:"#2b5cff"},C:{n:"Captain",e:"🧑‍🚀",p:1.65,r:0.92,v:"tpf,iob,sfg,tpc,female",c:"#ff8c42"} /* 예준이 녹음: 평균 높이 약 333Hz (여자 음성 약 200Hz의 1.65배) */,
-  M:{n:"Mom",e:"👩",p:1.05,r:0.85,v:"sfg,tpc,iog,female",c:"#ef476f"},R:{n:"Red",e:"🔴",p:0.95,r:0.9,v:"iol,tpd,iom,male",c:"#d62839"},
-  S:{n:"Shop",e:"🧑‍💼",p:0.85,r:0.85,v:"tpd,iom,male",c:"#6a4c93"},K:{n:"Teacher",e:"👩‍🏫",p:1.0,r:0.82,v:"tpc,iog,sfg,female",c:"#12b76a"},N:{n:"Mina",e:"👧",p:1.6,r:0.95,v:"iob,tpf,sfg,female",c:"#ff4fa3"}};
+  M:{n:"Mom",e:"👩",p:1.15,r:0.85,v:"sfg,tpc,iog,female",c:"#ef476f"} /* 엄마 녹음: 약 232Hz */,D:{n:"Max",e:"😜",p:1.15,r:0.92,v:"tpd,iom,iol,male",c:"#7b2cbf"} /* 개구쟁이·악당 역할: 아빠 녹음 약 138Hz (남자 음성 약 120Hz의 1.15배) */,
+  R:{n:"Red",e:"🔴",p:0.95,r:0.9,v:"iol,tpd,iom,male",c:"#d62839"},
+  S:{n:"Shop",e:"🧑‍💼",p:0.85,r:0.85,v:"tpd,iom,male",c:"#6a4c93"},K:{n:"Teacher",e:"👩‍🏫",p:1.15,r:0.85,v:"tpc,iog,sfg,female",c:"#12b76a"},N:{n:"Mina",e:"👧",p:1.6,r:0.95,v:"iob,tpf,sfg,female",c:"#ff4fa3"}};
 const CAPN=()=>(S.set.name||"").trim()||"Captain";
 const STORIES=[
  {id:"park",e:"🌳",title:"A Day at the Park",ko:"공원에서 보낸 하루",lines:[
@@ -1317,6 +1318,8 @@ const STORIES=[
   ["C","Wow! It's so tall.","우와! 정말 크다."],["T","Do you like trees?","나무 좋아해?"],["C","Yes, I do. I like climbing trees.","응. 나무 타는 거 좋아해."],
   ["T","Can you climb this tree?","이 나무 올라갈 수 있어?"],["C","No, I can't. It's too high.","아니, 못 해. 너무 높아."],["T","That's okay. Let's play soccer.","괜찮아. 축구 하자."],
   ["C","Yes! I love soccer.","좋아! 나 축구 정말 좋아해."],["T","Kick the ball to me!","나한테 공 차 줘!"],["C","Here you go!","자, 받아!"],["T","Nice kick, Captain!","잘 찼어, 대장!"],
+  ["D","Ha ha! Now it's my ball!","하하! 이제 내 공이다!"],["C","Hey! Give it back, please.","야! 돌려줘."],["D","Catch me if you can!","잡을 수 있으면 잡아 봐!"],
+  ["T","Stop, Max! That's not nice.","멈춰, 맥스! 그러면 안 돼."],["D","Okay, okay. I'm sorry. Here you go.","알았어, 알았어. 미안해. 여기 있어."],["C","That's okay. Don't do that again.","괜찮아. 다시는 그러지 마."],
   ["R","Hi! Can I play with you?","안녕! 나도 같이 놀아도 돼?"],["C","Sure! What's your name?","그럼! 이름이 뭐야?"],["R","My name is Red. What's your name?","내 이름은 레드야. 너는?"],
   ["C",()=>"My name is "+CAPN()+". Nice to meet you.",()=>"내 이름은 "+(S.set.name?CAPN():"대장")+"이야. 만나서 반가워."],["R","Nice to meet you, too. How old are you?","나도 반가워. 몇 살이야?"],
   ["C",()=>"I'm "+NUMW[AGE()]+" years old.",()=>KAGE(AGE())+"이야."],["R","Me too!","나도!"],["T","Let's play together!","다 같이 놀자!"],
@@ -1334,7 +1337,9 @@ const STORIES=[
   ["S","It's five dollars.","5달러야."],["C","Here you are.","여기 있어요."],["S","Thank you. Have a good day!","고마워. 좋은 하루 보내!"],["C","You too! Bye!","아저씨도요! 안녕히 계세요!"],
   ["T","Captain, look! It's a robot car.","대장, 봐! 로봇 자동차야."],["C","It looks like you, Toki!","토키 너랑 닮았어!"],["T","Ha ha! It's so cool.","하하! 정말 멋지다."],
   ["C","Can it transform?","변신할 수 있어?"],["T","Let's see. Toki, transform!","보자. 토키, 변신!"],["C","Wow! It's a robot now!","우와! 이제 로봇이야!"],
-  ["T","Now it's my little brother.","이제 내 동생이야."],["C","Ha ha. I love it.","하하. 정말 좋아."],["M","Captain, it's time for dinner.","대장, 저녁 먹을 시간이야."],
+  ["T","Now it's my little brother.","이제 내 동생이야."],["C","Ha ha. I love it.","하하. 정말 좋아."],
+  ["D","Ha ha! Look what I have!","하하! 내가 뭐 가졌게!"],["C","My old toy car! Max, did you take it?","내 옛날 자동차! 맥스, 네가 가져갔어?"],["D","Yes. I hid it under the sofa. I'm sorry.","응. 소파 밑에 숨겼어. 미안해."],
+  ["C","That's okay. Now I have two cars!","괜찮아. 이제 자동차가 두 대야!"],["M","Captain, it's time for dinner.","대장, 저녁 먹을 시간이야."],
   ["C","Wait a minute, please. I'm playing.","잠깐만요. 노는 중이에요."],["M","Dinner is ready. Wash your hands, please.","저녁 다 됐어. 손 씻으렴."],["C","Okay. I'm coming.","네. 가요."],
   ["T","What's for dinner?","저녁 메뉴가 뭐예요?"],["M","We have chicken and rice.","치킨이랑 밥이야."],["C","Yummy! I like chicken.","맛있겠다! 치킨 좋아요."],
   ["M","Do you want some carrots?","당근도 먹을래?"],["C","No, thank you.","아니요, 괜찮아요."],["M","Just one, please.","딱 하나만 먹자."],["C","Okay. Thank you, Mom.","알겠어요. 고마워요, 엄마."]]},
