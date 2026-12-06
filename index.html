@@ -388,7 +388,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
     <div class="row" style="justify-content:center;margin-top:10px;flex-wrap:wrap">
       <button class="btn blue" id="stPlay">▶ 처음부터 듣기</button><button class="btn ghost small" id="stRestart">⏮ 처음부터</button>
     </div>
-    <p class="mute" style="margin:6px 0 0">문장을 누르면 거기서부터 들어요.</p>
+    <p class="mute" style="margin:6px 0 0">멈춘 뒤 문장을 누르면 거기서부터 들어요.</p>
     <p class="mute" id="stHint" style="margin:4px 0 0;color:var(--warn)"></p>
     <p class="big" id="stDone" style="font-size:20px;color:var(--ok);margin:6px 0 0"></p>
   </div>
@@ -446,7 +446,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 
 <script>
 {
-const APP_VER="14.4.4";
+const APP_VER="14.4.5";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -760,6 +760,10 @@ function stripEcho(item,text){
     if(t.endsWith(" "+ph+" ")){t=t.slice(0,t.length-ph.length-1);changed=true}}}
   return t.trim().replace(/\s+/g," ");
 }
+// 아이 발음을 휴대폰이 자주 이렇게 알아들어요 (단어 따라 말하기에서는 맞은 걸로 쳐요)
+const ALIKE={teeth:["kids","kid","tease","tees","teas","tea","keith","teeths","t"],sweets:["suites","sweet","sweats","sweat","swiss"],candy:["kendi","kenny","kendy"],
+ toothbrush:["tooth brush"],toothpaste:["tooth paste"],carefully:["careful"],already:["all ready"],ring:["rink","wring"],rang:["wrang","rank"],timer:["time","tiger"]};
+function lev(a,b){const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
 const matchOk=(item,text)=>matchInfo(item,text).ok;
 function judge(item,text){
   const n=fixed(item,text);
@@ -1168,7 +1172,7 @@ async function nextItem(){
   if(!G.over&&prev&&!prev.drill&&G.mode==="quick"&&DRILLS[prev.id]&&!G.drilled.has(prev.id)){G.drilled.add(prev.id);G.order.splice(G.idx+1,0,...makeDrills(prev))}
   if(G.mode==="op"&&prev)advance();
   if(G.over||G.idx>=G.order.length-1){if(G.mode==="op"&&prev)await sleep(1100);return finish(G.mode!=="quick"||G.over)}
-  G.idx++;const it=G.order[G.idx];G.item=it;G.phase="answer";document.body.classList.remove("rep");G.tries=0;G.miss=0;G.busy=false;const tok=++G.token;tick();
+  G.idx++;const it=G.order[G.idx];G.item=it;G.phase="answer";document.body.classList.remove("rep");G.tries=0;G.att=0;G.miss=0;G.busy=false;const tok=++G.token;tick();
   setUI({mode:it.drill?"🔁 바꿔 말하기 "+it.n+"/"+it.of+" · 영어로!":G.mode==="op"?"🚨 출동 미션 "+(G.idx+1)+"/"+G.order.length:it.mission?"🎯 영어로 말해 봐요!":G.mode==="talk"?"대화 놀이 · "+RNAME():RNAME()+"의 질문",
     pic:it.pic,q:it.q,sub:it.mission?"":it.ko,hint:it.mission?it.ko:""});
   if(it.rep)return goRepeat("잘 듣고 따라 말해요 👂");
@@ -1199,7 +1203,7 @@ function paintRep(extra,markMiss){if(!G||G.phase!=="repeat")return;const u=new S
 function goRepeat(intro,saidHtml){
   const it=G.item,m=it.model();G.phase="repeat";G.tries=0;G.miss=0;G.busy=false;const tok=++G.token;
   setUI({mode:"이제 따라 말해요...",pic:it.pic,q:m,sub:mkOf(it),said:"",fb:intro,fbc:"warn",help:false});
-  G.repGot=new Set();$("#q").innerHTML=repSpans(it);document.body.classList.add("rep");$("#repN").textContent="1/3";
+  G.repGot=new Set();$("#q").innerHTML=repSpans(it);document.body.classList.add("rep");$("#repN").textContent=it.rep?"1/2":"";
   micIdle("잘 듣고 따라 말해요");
   setTimeout(async()=>{if(!alive(tok))return;await say(m,0.8);if(alive(tok))autoListen(tok,300)},1200);
 }
@@ -1250,7 +1254,7 @@ async function doAnswer(tok){
       $("#fb").className="fb good";$("#fb").textContent="좋아! 다시 말해 줄게 👂";const t2=++G.token;G.busy=false;micIdle(" ");await sleep(600);if(!alive(t2))return;await sayItem();if(alive(t2))autoListen(t2,300);return}}
   log("대답",{mode:G.mode==="talk"?"대화":"3분",id:it.id,q:it.q,heard:r.alts[0]||"",alts:r.alts,used:c.text,v:c.v,err:r.err,ms:Date.now()-t0,note:r.parts>1?"이어 듣기 "+r.parts+"번":""});
   if(!c.text)return handleSilence(tok,r.err);
-  G.miss=0;G.tries++;
+  G.miss=0;G.tries++;G.att=(G.att||0)+1;
   if(c.v==="good"){
     $("#said").innerHTML=(it.drill||it.exact)?targetHtml(it,c.text,true):colorize(it,c.text,true);
     $("#saidKo").textContent=it.drill?it.q:"";
@@ -1266,7 +1270,7 @@ async function doAnswer(tok){
   }else{
     const html=(it.drill||it.exact)?targetHtml(it,c.text):"";
     record(it,"practice",c.text);addCoins(1,"Nice try!");hit(5);
-    if(G.tries<2){
+    if(false){ // 사용자 규칙: 다시 말하기는 한 번만 (대답 1번 + 따라 말하기 1번)
       $("#said").innerHTML=html;$("#fb").className="fb warn";
       $("#fb").textContent=it.mission?"Thank you! 💡 힌트를 보고 한 번 더!":"Thank you! 질문을 다시 듣고 한 번 더!";
       if(it.mission)$("#ko").hidden=false;
@@ -1291,6 +1295,9 @@ async function doRepeat(tok){
     said=alts[0]||"";let best=gotOf(it,said);
     for(const a of alts.slice(1))if(oneWordApart(said,a)){const g=gotOf(it,a);if(g.size>best.size){best=g;said=a}}
     best.forEach(i=>G.repGot.add(i));pass=!!said&&repAll(it);
+    if(!pass&&said&&refLen(it)<=2){const ref=fixed(it,m).split(" ").filter(Boolean),ws=new Set(alts.flatMap(a=>fixed(it,a).split(" ").filter(Boolean)));
+      const near=w=>[...ws].some(h=>h===w||(ALIKE[w]||[]).includes(h)||lev(h,w)<=(w.length<=5?1:2)||(skel(h)&&skel(h)===skel(w)));
+      if(ref.every(near)){ref.forEach((w,i)=>G.repGot.add(i));pass=true;log("비슷한 소리로 통과",{id:it.id,heard:alts.join(" / ")})}}
     stars=said?(pass?"⭐⭐⭐":""):""}
   paintRep([],!pass);
   if(!alive(tok))return;
@@ -1299,7 +1306,7 @@ async function doRepeat(tok){
   if(!said)return handleSilence(tok,err);
   G.miss=0;
   $("#said").innerHTML="";$("#stars").textContent=stars;
-  G.tries++;$("#repN").textContent=Math.min(G.tries+(pass?0:1),3)+"/3";
+  G.tries++;G.att=(G.att||0)+1;$("#repN").textContent=it.rep&&!pass&&G.att<2?"2/2":"";
   if(pass){
     addCoins(3,"Repeat!");transform();hit(15);if(!G.practice.includes(it.id)&&!G.known.includes(it.id))G.practice.push(it.id);
     $("#fb").className="fb good";$("#fb").textContent="Great job, Captain! 👍";G.phase="done";
@@ -1307,8 +1314,8 @@ async function doRepeat(tok){
   }else{
     addCoins(1,"Nice try!");hit(5);
     $("#fb").className="fb warn";
-    if(G.tries>=3){$("#fb").textContent="괜찮아! 다음에 또 해 보자 💪";if(!G.practice.includes(it.id))G.practice.push(it.id);G.phase="done";
-      $("#nextBtn").hidden=false;await sleep(2200);if(alive(tok))nextItem()}
+    if(G.att>=2){$("#fb").className="fb good";$("#fb").textContent="Good try! 잘했어, 다음 거 해 보자 👍";if(!G.practice.includes(it.id))G.practice.push(it.id);G.phase="done";
+      await say("Good try!",0.95);await sleep(900);if(alive(tok))nextItem()}
     else{$("#fb").textContent="회색 글자를 다시 말해 봐요! 👂";
       const t2=++G.token;G.busy=false;micIdle(" ");await sleep(700);if(!alive(t2))return;await say(m,0.75);if(alive(t2))autoListen(t2,300)}
   }
@@ -1441,7 +1448,10 @@ async function playStory(){
   ST.playing=true;const tok=++ST.tok;let last=Date.now();
   while(ST&&ST.tok===tok&&ST.i<ST.story.lines.length){
     drawStory();const el=document.querySelector(`#stLines .stl[data-i="${ST.i}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"center"});
-    const [who,en]=ST.story.lines[ST.i];await sayV(val(en),VOICES[who]);if(!ST||ST.tok!==tok)return;
+    const [who,en]=ST.story.lines[ST.i],txt=val(en),v=VOICES[who],exp=(txt.split(/\s+/).length*330+300)/(v.r||1);
+    let t1=Date.now();await sayV(txt,v);if(!ST||ST.tok!==tok)return;
+    if(Date.now()-t1<exp*0.35){log("이야기 문장 짧게 끝남",{note:ST.story.id+" #"+ST.i+" "+(Date.now()-t1)+"ms / 예상 "+Math.round(exp)+"ms"});
+      await sleep(400);if(!ST||ST.tok!==tok)return;t1=Date.now();await sayV(txt,v);if(!ST||ST.tok!==tok)return}
     ST.heard.add(ST.i);const now=Date.now(),td=today();S.sec[td]=(S.sec[td]||0)+Math.min(15,(now-last)/1000);last=now; // 듣기도 오늘 연습 시간에 들어가요
     await sleep(650);if(!ST||ST.tok!==tok)return;ST.i++;
   }
@@ -1457,7 +1467,8 @@ $("#gear").onclick=()=>{const a=$("#parentArea");a.hidden=!a.hidden;if(!a.hidden
 $("#storyBtn").onclick=()=>openStory(todayStory());
 $("#stPlay").onclick=()=>playStory();
 $("#stRestart").onclick=()=>{if(!ST)return;ST.tok++;stopSay();ST.playing=false;ST.i=0;$("#stDone").textContent="";playStory()};
-$("#stLines").addEventListener("click",e=>{const l=e.target.closest(".stl");if(!l||!ST)return;ST.tok++;stopSay();ST.playing=false;ST.i=+l.dataset.i;$("#stDone").textContent="";playStory()});
+$("#stLines").addEventListener("click",e=>{const l=e.target.closest(".stl");if(!l||!ST)return;if(ST.playing)return; // 듣는 중에 화면을 만져도(스크롤) 건너뛰지 않아요
+ST.tok++;stopSay();ST.playing=false;ST.i=+l.dataset.i;$("#stDone").textContent="";playStory()});
 $("#stBack").onclick=()=>{const u=ST&&ST.story.unit;if(ST){ST.tok++;ST=null}stopSay();if(u){openBook(u);return}renderHome();show("home")};
 $("#stOther").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(b){if(ST)ST.tok++;openStory(STORIES.find(x=>x.id===b.dataset.st))}});
 
@@ -1710,7 +1721,7 @@ let clearArm=0;
 $("#logClear").onclick=()=>{
   if(Date.now()-clearArm>4000){clearArm=Date.now();$("#logState").textContent="기록을 지우려면 한 번 더 누르세요";return}
   LOG=[];ls.set(LKEY,"[]");renderHome();$("#logState").textContent="지웠어요"};
-document.addEventListener("visibilitychange",()=>{if(document.hidden){stopSay();listenCancelled=true;if(stopCurrent)stopCurrent()}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(ST&&ST.playing){ST.tok++;ST.playing=false;drawStory()}stopSay();listenCancelled=true;if(stopCurrent)stopCurrent()}});
 applyCustom();mountRobots();renderHome();renderMaker();setupIntro();loadCustom();
 log("앱 열림",{note:"버전 "+APP_VER+(NATIVE?" 앱":" 브라우저")});
 window.__test={STORIES,todayStory,OPS,hit,applyCustom,get CUSTOM(){return CUSTOM},set CUSTOM(v){CUSTOM=v},judge,overlap,colorize,choose,ITEMS,SCENES,BY,fixed,makeDrills,matchOk,matchInfo,stripEcho,mergeSeg,targetHtml,oneWordApart,skel};window.__tf=()=>transform();
