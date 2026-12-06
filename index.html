@@ -240,6 +240,43 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
     <table id="pTable"></table>
   </details>
 
+  <details class="card" id="maker">
+    <summary>✏️ 콘텐츠 만들기 (부모님)</summary>
+    <p class="mute" style="margin:4px 0">여기서 만든 문제는 저장하면 클라우드에 올라가서, 이 앱이 깔린 모든 폰에 다음에 켤 때 나와요. 보스 배틀에 섞여 나오고, 대화 놀이의 <b>⭐ Family Questions</b>에도 모여요.</p>
+    <div id="mkList"></div>
+    <h3 style="margin:14px 0 4px" id="mkFormT">새 문제 만들기</h3>
+    <label for="mkType">종류</label>
+    <select id="mkType" style="width:100%;font-size:17px;padding:8px;border-radius:12px;border:2px solid var(--line)">
+      <option value="qa">질문에 대답하기 (로봇이 영어로 묻고 아이가 대답)</option>
+      <option value="say">상황 보고 말하기 (한국어 상황을 보고 영어로 말하기)</option>
+    </select>
+    <label for="mkQ" id="mkQL">로봇의 질문 (영어)</label>
+    <input type="text" id="mkQ" placeholder="What color do you like?">
+    <label for="mkQko" id="mkQkoL">질문 뜻 (한국어)</label>
+    <input type="text" id="mkQko" placeholder="무슨 색을 좋아해?">
+    <label for="mkA">아이가 말할 정답 (영어)</label>
+    <input type="text" id="mkA" placeholder="I like blue.">
+    <label for="mkAko">정답 뜻 (한국어)</label>
+    <input type="text" id="mkAko" placeholder="저는 파란색을 좋아해요.">
+    <label for="mkAlso">다른 정답도 인정 (영어, 여러 개면 / 로 나눠요, 없으면 비워요)</label>
+    <input type="text" id="mkAlso" placeholder="Blue. / My favorite color is blue.">
+    <label for="mkPic">그림 (이모지 1~2개, 없어도 돼요)</label>
+    <input type="text" id="mkPic" placeholder="🎨">
+    <div class="row" style="margin-top:10px;flex-wrap:wrap">
+      <button class="btn ghost small" id="mkHear">🔊 미리 듣기</button>
+      <button class="btn blue small" id="mkSave">💾 저장하고 올리기</button>
+      <button class="btn ghost small" id="mkCancel" hidden>새로 만들기로</button>
+    </div>
+    <p class="mute" id="mkState" style="margin:6px 0 0"></p>
+    <details style="margin-top:14px">
+      <summary style="font-size:17px">🔑 GitHub 연결 (처음 한 번만)</summary>
+      <p class="mute" style="margin:6px 0">올리려면 GitHub 열쇠(토큰)가 필요해요. 이 폰에만 저장되고 다른 곳에는 안 보내요. 만드는 방법은 Claude가 보낸 안내를 봐 주세요.</p>
+      <input type="password" id="ghTok" autocomplete="off" placeholder="github_pat_로 시작하는 열쇠">
+      <div class="row" style="margin-top:6px"><button class="btn blue small" id="ghSave">저장하고 연결 확인</button><button class="btn ghost small" id="ghDel">열쇠 지우기</button></div>
+      <p class="mute" id="ghState" style="margin:6px 0 0"></p>
+    </details>
+  </details>
+
   <details class="card" id="logCard">
     <summary>📝 테스트 기록 보내기</summary>
     <p class="mute">아이가 말한 내용과 음성 인식 결과가 모두 기록돼요. <b>공유하기</b>로 카카오톡 등에 보내거나 <b>복사</b>해서 Claude 대화창에 붙여 넣어 주세요.</p>
@@ -368,7 +405,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 
 <script>
 {
-const APP_VER="14.1";
+const APP_VER="14.2";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -602,7 +639,7 @@ const OPS=[
 ];
 OPS.forEach(op=>{op.turns=op.steps.map(([q,en,h,ko],k)=>({id:"op_"+op.id+"_"+(k+1),exact:true,mission:true,topic:"출동: "+op.title,pic:k===0?op.e:op.place,q,ko:"힌트: "+h,model:()=>en,mk:()=>ko}))});
 const BY={};ITEMS.forEach(i=>BY[i.id]=i);SCENES.forEach(sc=>{sc.turns=sc.turns.map(t=>typeof t==="string"?BY[t]:(BY[t.id]=t))});OPS.forEach(op=>op.turns.forEach(t=>BY[t.id]=t));
-const ALL=Object.values(BY);
+let ALL=Object.values(BY);
 
 /* ================= 문장 정리·채점 ================= */
 const NUMMAP={zero:"0",one:"1",two:"2",three:"3",four:"4",five:"5",six:"6",seven:"7",eight:"8",nine:"9",ten:"10",eleven:"11",twelve:"12",thirteen:"13",fourteen:"14",fifteen:"15"};
@@ -1241,6 +1278,94 @@ function finish(done){
 }
 let lastGame={mode:"quick"};
 
+/* ================= 가족이 만든 콘텐츠 (custom.json, GitHub 저장소) ================= */
+const REPO="cometrojan/voki",CFILE="custom.json",CKEY="popo_custom",TKEY="popo_ghtok";
+let CUSTOM=[];try{CUSTOM=JSON.parse(ls.get(CKEY)||"[]")}catch(e){CUSTOM=[]}
+const b64u=str=>btoa(unescape(encodeURIComponent(str))),u64=b=>decodeURIComponent(escape(atob(b.replace(/\s/g,""))));
+function customItem(c){
+  const also=(c.also||[]).filter(Boolean),base={id:c.id,exact:true,custom:true,topic:"⭐ 가족 문제",pic:c.pic||(c.type==="qa"?"⭐":"💬"),model:()=>c.a,mk:()=>c.ako||"",also};
+  return c.type==="qa"?{...base,q:c.q,ko:c.qko||""}:{...base,mission:true,q:c.q,ko:"힌트: "+c.a.split(" ").slice(0,2).join(" ")+" ..."};
+}
+function applyCustom(){
+  for(let i=ITEMS.length-1;i>=0;i--)if(ITEMS[i].custom)ITEMS.splice(i,1);
+  Object.keys(BY).forEach(k=>{if(BY[k].custom)delete BY[k]});
+  const its=CUSTOM.filter(c=>c&&c.q&&c.a).map(customItem);its.forEach(it=>{ITEMS.push(it);BY[it.id]=it});
+  const k=SCENES.findIndex(sc=>sc.id==="family");if(k>=0)SCENES.splice(k,1);
+  if(its.length)SCENES.unshift({id:"family",e:"⭐",title:"Family Questions",desc:"엄마·아빠가 만든 문제",turns:its});
+  ALL=Object.values(BY);
+}
+async function ghGet(){ // 최신 custom.json (sha 포함). 열쇠가 있으면 써요
+  const h={Accept:"application/vnd.github+json"};const t=ls.get(TKEY);if(t)h.Authorization="Bearer "+t;
+  const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${CFILE}?t=${Date.now()}`,{headers:h,cache:"no-store"});
+  if(r.status===404)return {list:[],sha:null};if(!r.ok)throw new Error("GitHub "+r.status);
+  const j=await r.json();return {list:JSON.parse(u64(j.content)||"[]"),sha:j.sha};
+}
+async function loadCustom(){
+  try{let list;try{list=(await ghGet()).list}catch(e){const r=await fetch(`https://raw.githubusercontent.com/${REPO}/main/${CFILE}?t=${Date.now()}`,{cache:"no-store"});if(r.status===404)list=[];else if(r.ok)list=await r.json();else throw e}
+    if(Array.isArray(list)){CUSTOM=list;ls.set(CKEY,JSON.stringify(list));applyCustom();renderHome();renderMaker()}}catch(e){log("가족 문제 받기 실패",{err:String(e.message||e)})}
+}
+// 저장: 최신 파일을 받아 내 변경(추가·수정·삭제)을 합친 뒤 올려요. 두 폰이 동시에 바꿔도 안 덮어써요
+async function ghSaveChange(change,msg){
+  const t=ls.get(TKEY);if(!t)throw new Error("열쇠 없음");
+  for(let k=0;k<2;k++){
+    const {list,sha}=await ghGet();const next=change(list.slice());
+    const body={message:msg,content:b64u(JSON.stringify(next,null,1)),branch:"main"};if(sha)body.sha=sha;
+    const r=await fetch(`https://api.github.com/repos/${REPO}/contents/${CFILE}`,{method:"PUT",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(r.ok){CUSTOM=next;ls.set(CKEY,JSON.stringify(next));applyCustom();return}
+    if(r.status===409||r.status===422)continue;
+    if(r.status===401||r.status===403)throw new Error("열쇠가 맞지 않거나 쓰기 권한이 없어요");
+    throw new Error("GitHub "+r.status);
+  }
+  throw new Error("다른 폰과 동시에 저장됐어요. 다시 눌러 주세요");
+}
+let mkEdit=null;
+function renderMaker(){
+  $("#mkList").innerHTML=CUSTOM.length?CUSTOM.map(c=>`<div class="mkrow" style="display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0">
+    <span style="font-size:24px">${esc(c.pic||(c.type==="qa"?"⭐":"💬"))}</span><span style="flex:1;min-width:0"><b>${esc(c.a)}</b><div class="mute" style="font-size:14px">${esc(c.type==="qa"?"질문: "+c.q:"상황: "+c.q)}</div></span>
+    <button class="btn ghost small" data-mh="${esc(c.id)}">🔊</button><button class="btn ghost small" data-me="${esc(c.id)}">✏️</button><button class="btn ghost small" data-md="${esc(c.id)}">🗑️</button></div>`).join(""):'<p class="mute">아직 만든 문제가 없어요.</p>';
+  $("#ghState").textContent=ls.get(TKEY)?"🔑 열쇠가 이 폰에 저장돼 있어요":"아직 연결 안 됨";
+  mkType();
+}
+function mkType(){const qa=$("#mkType").value==="qa";$("#mkQL").textContent=qa?"로봇의 질문 (영어)":"상황 설명 (한국어, 아이에게 읽어 줘요)";$("#mkQ").placeholder=qa?"What color do you like?":"친구에게 같이 놀자고 해요!";
+  $("#mkA").placeholder=qa?"I like blue.":"Let's play together!";$("#mkAko").placeholder=qa?"저는 파란색을 좋아해요.":"같이 놀자!";$("#mkAlso").placeholder=qa?"Blue. / My favorite color is blue.":"Let's play!";$("#mkPic").placeholder=qa?"🎨":"🤝";
+  $("#mkQko").hidden=$("#mkQkoL").hidden=!qa}
+$("#mkType").onchange=mkType;
+function mkClear(){mkEdit=null;["mkQ","mkQko","mkA","mkAko","mkAlso","mkPic"].forEach(i=>$("#"+i).value="");$("#mkFormT").textContent="새 문제 만들기";$("#mkCancel").hidden=true}
+$("#mkCancel").onclick=mkClear;
+$("#mkHear").onclick=async()=>{const qa=$("#mkType").value==="qa";const q=$("#mkQ").value.trim(),a=$("#mkA").value.trim();
+  if(q)await say(q,qa?0.85:1,qa?"en-US":"ko-KR");if(a){await sleep(300);await say(a,0.8)}};
+$("#mkSave").onclick=async()=>{
+  const c={id:mkEdit||"c"+Date.now().toString(36),type:$("#mkType").value,q:$("#mkQ").value.trim(),qko:$("#mkQko").value.trim(),a:$("#mkA").value.trim(),ako:$("#mkAko").value.trim(),
+    also:$("#mkAlso").value.split("/").map(x=>x.trim()).filter(Boolean),pic:$("#mkPic").value.trim().slice(0,8)};
+  if(c.type!=="qa")c.qko="";
+  if(!c.q||!c.a){$("#mkState").textContent="⚠️ 질문(상황)과 정답은 꼭 적어 주세요";return}
+  if(!/[a-z]/i.test(c.a)){$("#mkState").textContent="⚠️ 정답은 영어로 적어 주세요";return}
+  if(!ls.get(TKEY)){$("#mkState").textContent="⚠️ 아래 '🔑 GitHub 연결'에서 열쇠를 먼저 넣어 주세요";$("#maker details").open=true;return}
+  $("#mkState").textContent="올리는 중…";
+  try{await ghSaveChange(list=>{const i=list.findIndex(x=>x.id===c.id);if(i>=0)list[i]=c;else list.push(c);return list},(mkEdit?"Edit":"Add")+" family question: "+c.a);
+    $("#mkState").textContent="✅ 저장했어요! 다른 폰은 앱을 다시 켜면 보여요.";mkClear();renderMaker();renderHome()}
+  catch(e){$("#mkState").textContent="❌ "+e.message}
+};
+$("#mkList").addEventListener("click",async e=>{
+  const h=e.target.closest("[data-mh]"),ed=e.target.closest("[data-me]"),d=e.target.closest("[data-md]");
+  if(h){const c=CUSTOM.find(x=>x.id===h.dataset.mh);if(c){await say(c.q,c.type==="qa"?0.85:1,c.type==="qa"?"en-US":"ko-KR");await sleep(300);await say(c.a,0.8)}}
+  if(ed){const c=CUSTOM.find(x=>x.id===ed.dataset.me);if(!c)return;mkEdit=c.id;$("#mkType").value=c.type;mkType();
+    $("#mkQ").value=c.q;$("#mkQko").value=c.qko||"";$("#mkA").value=c.a;$("#mkAko").value=c.ako||"";$("#mkAlso").value=(c.also||[]).join(" / ");$("#mkPic").value=c.pic||"";
+    $("#mkFormT").textContent="문제 고치기";$("#mkCancel").hidden=false;$("#mkFormT").scrollIntoView({behavior:"smooth"})}
+  if(d){const c=CUSTOM.find(x=>x.id===d.dataset.md);if(!c)return;
+    if(d.dataset.arm!=="1"){d.dataset.arm="1";d.textContent="정말?";setTimeout(()=>{d.dataset.arm="";d.textContent="🗑️"},4000);return}
+    $("#mkState").textContent="지우는 중…";
+    try{await ghSaveChange(list=>list.filter(x=>x.id!==c.id),"Delete family question: "+c.a);$("#mkState").textContent="🗑️ 지웠어요";renderMaker();renderHome()}catch(err){$("#mkState").textContent="❌ "+err.message}}
+});
+$("#ghSave").onclick=async()=>{const t=$("#ghTok").value.trim();if(!t){$("#ghState").textContent="열쇠를 붙여 넣어 주세요";return}
+  $("#ghState").textContent="확인 중…";
+  try{const r=await fetch(`https://api.github.com/repos/${REPO}`,{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+t}});
+    if(!r.ok)throw new Error(r.status===401?"열쇠가 맞지 않아요":"GitHub "+r.status);const j=await r.json();
+    if(!(j.permissions&&j.permissions.push))throw new Error("이 열쇠는 voki 저장소에 쓰기 권한이 없어요 (Contents: Read and write 필요)");
+    ls.set(TKEY,t);$("#ghTok").value="";$("#ghState").textContent="✅ 연결됐어요! 이제 문제를 저장할 수 있어요."}
+  catch(e){$("#ghState").textContent="❌ "+e.message}};
+$("#ghDel").onclick=()=>{try{localStorage.removeItem(TKEY)}catch(e){}renderMaker()};
+
 /* ================= 버튼 ================= */
 $("#startBtn").onclick=()=>startGame("quick");
 $("#opBtn").onclick=()=>{$("#ops").hidden=!$("#ops").hidden;if(!$("#ops").hidden)$("#ops").scrollIntoView({behavior:"smooth"})};
@@ -1295,9 +1420,9 @@ $("#logClear").onclick=()=>{
   if(Date.now()-clearArm>4000){clearArm=Date.now();$("#logState").textContent="기록을 지우려면 한 번 더 누르세요";return}
   LOG=[];ls.set(LKEY,"[]");renderHome();$("#logState").textContent="지웠어요"};
 document.addEventListener("visibilitychange",()=>{if(document.hidden){stopSay();listenCancelled=true;if(stopCurrent)stopCurrent()}});
-mountRobots();renderHome();setupIntro();
+applyCustom();mountRobots();renderHome();renderMaker();setupIntro();loadCustom();
 log("앱 열림",{note:"버전 "+APP_VER+(NATIVE?" 앱":" 브라우저")});
-window.__test={OPS,hit,judge,overlap,colorize,choose,ITEMS,SCENES,BY,fixed,makeDrills,matchOk,matchInfo,stripEcho,mergeSeg,targetHtml,oneWordApart,skel};window.__tf=()=>transform();
+window.__test={OPS,hit,applyCustom,get CUSTOM(){return CUSTOM},set CUSTOM(v){CUSTOM=v},judge,overlap,colorize,choose,ITEMS,SCENES,BY,fixed,makeDrills,matchOk,matchInfo,stripEcho,mergeSeg,targetHtml,oneWordApart,skel};window.__tf=()=>transform();
 }
 </script>
 </body>
