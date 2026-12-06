@@ -210,6 +210,10 @@ body:not(.rep) #pronRow{display:none}
 #pron .ptip{font-size:19px;line-height:1.45;margin:10px 0 2px;color:#22303f}
 #pron .pno{font-size:15px;color:#ef476f;margin:0 0 10px;font-weight:700}
 #pron .prow{display:flex;gap:8px}#pron .prow .btn{flex:1}
+.profbar{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0 8px;font-size:16px}
+.profbar[hidden]{display:none}
+.acrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border-radius:14px;background:#f4f8ff;margin:6px 0}
+.acrow b{flex:1;font-size:18px}.acrow.cur{background:#e7f8ef}.acrow .acin{flex:1;min-width:120px}
 </style>
 </head>
 <body>
@@ -224,6 +228,7 @@ body:not(.rep) #pronRow{display:none}
     <h1 id="hTitle">Talk with Toki</h1>
     <p class="mute" id="hello" style="margin:2px 0 0"></p>
   </div>
+  <div class="profbar" id="profBar" hidden></div>
   <div class="warnbox" id="warn" hidden></div>
   <button class="btn bigbtn" id="bookBtn" style="background:#3a0ca3;color:#fff">📘 English Book <small style="font-size:.65em">· Unit 1</small></button>
   <div class="card">
@@ -281,6 +286,20 @@ body:not(.rep) #pronRow{display:none}
     </div>
     <p class="mute" id="logState" style="margin:6px 0 0"></p>
     <div class="logbox" id="logBox"></div>
+  </details>
+  <details class="card" id="acct" open>
+    <summary>👥 계정 (아이별 기록)</summary>
+    <p class="mute" style="margin:4px 0">아이마다 코인·메달·기록이 따로 쌓여요. 아이가 한 명이면 그대로 두면 돼요.</p>
+    <div id="acList"></div>
+    <div class="row" style="margin-top:8px"><input type="text" id="acName" placeholder="새 아이 이름 (예: Mina)" style="flex:1"><button class="btn blue small" id="acAdd">+ 추가</button></div>
+    <h3 style="margin:16px 0 4px">☁️ 아빠 폰 · 엄마 폰 기록 합치기</h3>
+    <p class="mute" id="acSync" style="margin:0 0 6px"></p>
+    <label for="acTok">GitHub 열쇠(토큰) · 콘텐츠 만들기와 같은 열쇠</label>
+    <input type="password" id="acTok" autocomplete="off" placeholder="github_pat_...">
+    <label for="acRepo">기록 저장소 (비공개)</label>
+    <input type="text" id="acRepo" placeholder="cometrojan/voki-data">
+    <div class="row" style="margin-top:8px"><button class="btn blue small" id="acSyncBtn">☁️ 지금 동기화</button></div>
+    <p class="mute" style="margin:8px 0 0;font-size:14px">처음 한 번만: ① github.com/new 에서 이름 <b>voki-data</b>, <b>Private</b>로 저장소를 만들어요. ② github.com/settings/personal-access-tokens 에서 쓰고 있는 열쇠를 눌러 <b>Repository access</b>에 voki-data를 추가해요(Contents: Read and write). ③ 두 폰에서 위 열쇠 칸에 열쇠를 넣고 '지금 동기화'를 눌러요. 그다음부터는 앱을 켜고 끌 때 자동으로 합쳐져요. 기록은 공개 저장소에 절대 올라가지 않아요.</p>
   </details>
 
 
@@ -464,18 +483,22 @@ body:not(.rep) #pronRow{display:none}
 
 <script>
 {
-const APP_VER="14.4.6";
+const APP_VER="15.0";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+// 아이별 프로필: 기록(popo_v1)과 교재 진도(popo_units)는 프로필마다 따로 저장해요. 첫 프로필(p1)은 예전 기록을 그대로 써요
+const PKEY="popo_profiles";
+const PROF=(()=>{try{const p=JSON.parse(localStorage.getItem(PKEY)||"null");if(p&&p.list&&p.list.length&&p.list.some(x=>x.id===p.cur))return p}catch(e){}return {list:[{id:"p1",name:""}],cur:"p1"}})();
+const PER=new Set(["popo_v1","popo_units"]),pk=k=>PER.has(k)&&PROF.cur!=="p1"?k+"@"+PROF.cur:k;
+const ls={get(k){try{return localStorage.getItem(pk(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(pk(k),v)}catch(e){}}};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const NATIVE=window.PopoNative||null; // 안드로이드 앱 안에서는 휴대폰 기본 음성 기능을 직접 사용
 const SKEY="popo_v1",LKEY="popo_log";
 const fresh=()=>({total:0,days:{},sec:{},stamps:{},bestStage:0,stickers:[],items:{},games:0,char:"toki",set:{name:"",age:8,key:"",region:"eastus",wait:0.5,listen:8}});
 let S=(()=>{try{const s=JSON.parse(ls.get(SKEY)||"null");if(s&&typeof s==="object"){const f=fresh();return {...f,...s,set:{...f.set,...(s.set||{})}}}}catch(e){}return fresh()})();
 if(!S.set.key&&ls.get("st_k_azure")){S.set.key=ls.get("st_k_azure");S.set.region=ls.get("st_r_azure")||"eastus"}
-const save=()=>ls.set(SKEY,JSON.stringify(S));
+const save=()=>{ls.set(SKEY,JSON.stringify(S));if(window.__syncSoon)window.__syncSoon()};
 const dayStr=d=>{const x=d||new Date();return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")};
 const today=()=>dayStr();
 const LVSTEP=100;
@@ -1767,6 +1790,92 @@ function pronHook(sentence){let row=document.getElementById("pronRow");
   if(!row){row=document.createElement("div");row.id="pronRow";$("#q").insertAdjacentElement("afterend",row)}
   const list=pronFind(sentence);row.innerHTML=list.map((x,j)=>`<button class="pchip" data-j="${j}">👄 ${esc(PRON[x.k].ko)} · ${pronMark(x.w,x.k)}</button>`).join("");
   row.onclick=e=>{const b=e.target.closest(".pchip");if(b)pronOpen(list,+b.dataset.j)}}
+/* ================= 👥 계정: 아이별 프로필 + 두 폰 기록 합치기(비공개 저장소) =================
+   기록은 공개 voki 저장소가 아니라 비공개 저장소(기본 cometrojan/voki-data)의 profiles/<id>.json 에 저장해요.
+   폰마다 자기가 쌓은 기록(코인·날짜별 시간)만 'devices.<폰id>'에 쓰고, 화면에는 모든 폰의 기록을 더해서 보여줘요. */
+const DEV=localStorage.getItem("popo_dev")||(()=>{const d="d"+Math.random().toString(36).slice(2,10);try{localStorage.setItem("popo_dev",d)}catch(e){}return d})();
+const SYNC_RK="popo_syncrepo",syncRepo=()=>localStorage.getItem(SYNC_RK)||"cometrojan/voki-data";
+const baseKey=()=>"popo_base@"+PROF.cur;
+const profSave=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PROF))}catch(e){}};
+const curProf=()=>PROF.list.find(p=>p.id===PROF.cur)||PROF.list[0];
+const profName=p=>(p&&p.name)||(p&&p.id===PROF.cur?(S.set.name||""):"")||"Captain";
+function profSwitch(id){if(id===PROF.cur||G)return;save();
+  const dev={key:S.set.key,region:S.set.region,wait:S.set.wait,listen:S.set.listen}; // 이 폰의 설정은 새 프로필에도 그대로
+  PROF.cur=id;profSave();const k="popo_v1@"+id;
+  if(id!=="p1"&&!localStorage.getItem(k)){const f=fresh();f.set={...f.set,...dev,name:""};try{localStorage.setItem(k,JSON.stringify(f))}catch(e){}}
+  else{try{const o=JSON.parse(localStorage.getItem(id==="p1"?"popo_v1":k)||"{}");o.set={...(o.set||{}),...dev};localStorage.setItem(id==="p1"?"popo_v1":k,JSON.stringify(o))}catch(e){}}
+  location.reload()}
+function profAdd(name){name=String(name||"").trim();if(!name)return;const id="p"+Date.now().toString(36);PROF.list.push({id,name,at:Date.now()});profSave();renderAccounts();syncSoon(1000)}
+function addMap(a,b,sign=1){const o={...(a||{})};for(const k in (b||{})){o[k]=(o[k]||0)+sign*(b[k]||0);if(Math.abs(o[k])<1e-9)delete o[k]}return o}
+function mergeItems(a,b){const o={...(a||{})},rk={practice:1,close:2,good:3};for(const k in (b||{})){const x=o[k],y=b[k];if(!x){o[k]=y;continue}
+  o[k]={...((y.n||0)>(x.n||0)?y:x),st:(rk[y.st]||0)>(rk[x.st]||0)?y.st:x.st}}return o}
+async function ghRepoGet(path){const t=localStorage.getItem(TKEY);
+  const r=await fetch(`https://api.github.com/repos/${syncRepo()}/contents/${path}?t=${Date.now()}`,{headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+t},cache:"no-store"});
+  if(r.status===404){const rr=await fetch(`https://api.github.com/repos/${syncRepo()}`,{headers:{Authorization:"Bearer "+t},cache:"no-store"});if(!rr.ok)throw new Error("repo "+rr.status);return null}
+  if(!r.ok)throw new Error("GitHub "+r.status);const j=await r.json();return {json:JSON.parse(u64(j.content||"")||"{}"),sha:j.sha}}
+async function ghRepoPut(path,obj,sha,msg){const t=localStorage.getItem(TKEY);
+  const r=await fetch(`https://api.github.com/repos/${syncRepo()}/contents/${path}`,{method:"PUT",headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+t},
+    body:JSON.stringify({message:msg,content:b64u(JSON.stringify(obj,null,1)),...(sha?{sha}:{})})});
+  if(r.status===409||r.status===422)return false;if(!r.ok)throw new Error("GitHub "+r.status);return true}
+let syncBusy=false,syncTimer=null,syncMsg="";
+function syncSoon(ms=15000){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(true),ms)}
+async function syncNow(quiet){
+  if(!localStorage.getItem(TKEY)){syncMsg="열쇠(토큰)를 넣으면 두 폰 기록이 합쳐져요";renderSyncMsg();return}
+  if(G){syncSoon(20000);return}if(syncBusy)return;syncBusy=true;syncMsg="동기화 중…";renderSyncMsg();
+  try{
+    // 1) 프로필 목록 합치기
+    for(let a=0;a<3;a++){const f=await ghRepoGet("profiles.json"),R=f?f.json:{list:[]};let ch=!f;const L=R.list||[];
+      for(const p of PROF.list){const r=L.find(x=>x.id===p.id);if(!r){L.push({id:p.id,name:p.name||"",at:p.at||0});ch=true}else if((p.at||0)>(r.at||0)){r.name=p.name;r.at=p.at;ch=true}}
+      for(const r of L){const p=PROF.list.find(x=>x.id===r.id);if(!p)PROF.list.push({id:r.id,name:r.name,at:r.at});else if((r.at||0)>(p.at||0)){p.name=r.name;p.at=r.at}}
+      profSave();if(!ch||await ghRepoPut("profiles.json",{list:L},f&&f.sha,"profiles"))break}
+    // 2) 지금 프로필의 기록 합치기
+    const path="profiles/"+PROF.cur+".json";
+    for(let a=0;a<3;a++){
+      const f=await ghRepoGet(path),R=f?f.json:{};R.devices=R.devices||{};
+      const base=JSON.parse(localStorage.getItem(baseKey())||'{"total":0,"games":0,"days":{},"sec":{}}');
+      const own={total:S.total-base.total,games:S.games-base.games,days:addMap(S.days,base.days,-1),sec:addMap(S.sec,base.sec,-1),
+        stamps:S.stamps,bestStage:S.bestStage,items:S.items,units:UDONE,at:Date.now()};
+      R.devices[DEV]=own;R.id=PROF.cur;
+      const oth={total:0,games:0,days:{},sec:{}};let stamps={...S.stamps},best=S.bestStage||0,items={...S.items},units={...UDONE};
+      for(const [d,v] of Object.entries(R.devices)){if(d===DEV)continue;oth.total+=v.total||0;oth.games+=v.games||0;oth.days=addMap(oth.days,v.days);oth.sec=addMap(oth.sec,v.sec);
+        Object.assign(stamps,v.stamps||{});best=Math.max(best,v.bestStage||0);items=mergeItems(items,v.items);Object.assign(units,v.units||{})}
+      if(!await ghRepoPut(path,R,f&&f.sha,"progress "+PROF.cur))continue;
+      S.total=own.total+oth.total;S.games=own.games+oth.games;S.days=addMap(own.days,oth.days);S.sec=addMap(own.sec,oth.sec);
+      S.stamps=stamps;S.bestStage=best;S.items=items;while(S.stickers.length<level(S.total)-1)S.stickers.push(STICKERS[S.stickers.length%STICKERS.length]);
+      Object.assign(UDONE,units);ls.set(UKEY,JSON.stringify(UDONE));
+      try{localStorage.setItem(baseKey(),JSON.stringify(oth))}catch(e){}
+      ls.set(SKEY,JSON.stringify(S));
+      const n=Object.keys(R.devices).length;syncMsg="✅ 동기화 완료 "+new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})+" · 폰 "+n+"대 기록을 합쳤어요";
+      if(!$("#home").hidden)renderHome();break}
+  }catch(e){const m=String(e.message||e);
+    syncMsg=/repo 40[34]/.test(m)?"⚠️ 비공개 저장소 '"+syncRepo()+"'가 없거나 열쇠가 그 저장소에 권한이 없어요 (아래 설정 방법 참고)":/40[13]/.test(m)?"⚠️ 열쇠(토큰)가 맞지 않아요":"⚠️ 동기화 실패: "+m;
+    if(!quiet)log("동기화 실패",{err:m})}
+  finally{syncBusy=false;renderSyncMsg();renderAccounts()}}
+function renderSyncMsg(){const e=$("#acSync");if(e)e.textContent=syncMsg}
+let acDel=null;
+function renderAccounts(){const el=$("#acList");if(!el)return;
+  el.innerHTML=PROF.list.map(p=>{const cur=p.id===PROF.cur;return `<div class="acrow${cur?" cur":""}"><b>👤 ${esc(profName(p))}</b>${cur?'<span class="pill">지금</span>':`<button class="btn blue small" data-sw="${p.id}">바꾸기</button>`}
+    <button class="btn ghost small" data-rn="${p.id}">이름</button>${cur?"":`<button class="btn ghost small" data-del="${p.id}">${acDel===p.id?"정말 삭제?":"삭제"}</button>`}</div>`}).join("");
+  const r=$("#acRepo");if(r&&!r.value)r.value=localStorage.getItem(SYNC_RK)||"";const t=$("#acTok");if(t)t.value=localStorage.getItem(TKEY)?"●●●●●●●● (저장됨)":"";
+  renderSyncMsg();renderProfBar()}
+function renderProfBar(){const b=$("#profBar");if(!b)return;b.hidden=PROF.list.length<2;
+  b.innerHTML=`<span>👤 <b>${esc(profName(curProf()))}</b></span>`+PROF.list.filter(p=>p.id!==PROF.cur).map(p=>`<button class="btn ghost small" data-sw="${p.id}">${esc(profName(p))}(으)로 바꾸기</button>`).join("")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sw],[data-rn],[data-del]");if(!b||!b.closest("#acList,#profBar"))return;
+  if(b.dataset.sw)profSwitch(b.dataset.sw);
+  else if(b.dataset.rn){const p=PROF.list.find(x=>x.id===b.dataset.rn);const row=b.closest(".acrow");
+    row.innerHTML=`<input type="text" class="acin" value="${esc(p.name||"")}" placeholder="이름"><button class="btn blue small" data-ok="1">저장</button>`;
+    row.querySelector("[data-ok]").onclick=()=>{p.name=row.querySelector(".acin").value.trim();p.at=Date.now();profSave();renderAccounts();syncSoon(1000)}}
+  else if(b.dataset.del){if(acDel!==b.dataset.del){acDel=b.dataset.del;renderAccounts();return}
+    const id=acDel;acDel=null;PROF.list=PROF.list.filter(p=>p.id!==id);profSave();try{localStorage.removeItem("popo_v1@"+id);localStorage.removeItem("popo_units@"+id);localStorage.removeItem("popo_base@"+id)}catch(e){}renderAccounts()}});
+$("#acAdd").onclick=()=>{profAdd($("#acName").value);$("#acName").value=""};
+$("#acSyncBtn").onclick=()=>{const r=$("#acRepo").value.trim();try{r?localStorage.setItem(SYNC_RK,r):localStorage.removeItem(SYNC_RK)}catch(e){}
+  const t=$("#acTok").value.trim();if(t&&!t.startsWith("●"))try{localStorage.setItem(TKEY,t)}catch(e){}syncNow(false)};
+// 처음 프로필 이름은 아이 영어 이름(설정)으로 채워요
+if(!curProf().name&&S.set.name){curProf().name=S.set.name;profSave()}
+renderAccounts();
+if(localStorage.getItem(TKEY))setTimeout(()=>syncNow(true),3000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&localStorage.getItem(TKEY))syncNow(true)});
+window.__syncSoon=syncSoon;
 // 안드로이드 뒤로 가기: 앱을 끄지 않고 메인 화면으로 돌아가요 (홈에서 누를 때만 앱이 꺼져요)
 window.__popoBack=()=>{try{
   if(pronClose(false))return true;
