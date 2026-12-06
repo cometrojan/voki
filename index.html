@@ -249,9 +249,22 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
   </div>
 
   <!-- 부모님 메뉴: 아이 눈에 안 띄게, 아래 ⚙️를 길게(1초) 누르면 열려요 -->
-  <div style="text-align:center;margin:18px 0 4px"><button class="btn ghost small" id="gear" style="opacity:.35;box-shadow:none;background:transparent" aria-label="설정">⚙️</button></div>
+  <div style="text-align:center;margin:18px 0 4px"><button class="btn ghost small" id="gear" style="opacity:.55;box-shadow:none;background:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-size:26px" aria-label="설정">⚙️</button></div>
+  <p id="diag" style="text-align:center;font-size:11px;color:#9aa3b2;margin:0 0 6px;word-break:break-all"></p>
   <p id="appUpd" hidden style="text-align:center;font-size:12px;margin:0 0 8px"><a id="appUpdA" style="color:#9aa3b2;text-decoration:underline"></a></p>
   <div id="parentArea" hidden>
+  <details class="card" id="logCard" open>
+    <summary>📝 테스트 기록 보내기</summary>
+    <p class="mute">아이가 말한 내용과 음성 인식 결과가 모두 기록돼요. <b>공유하기</b>로 카카오톡 등에 보내거나 <b>복사</b>해서 Claude 대화창에 붙여 넣어 주세요.</p>
+    <div class="row">
+      <button class="btn blue small" id="logShare">📤 공유하기</button>
+      <button class="btn ghost small" id="logCopy">📋 복사</button>
+      <button class="btn ghost small" id="logClear">지우기</button>
+    </div>
+    <p class="mute" id="logState" style="margin:6px 0 0"></p>
+    <div class="logbox" id="logBox"></div>
+  </details>
+
 
   <details class="card" id="maker">
     <summary>✏️ 콘텐츠 만들기 (부모님)</summary>
@@ -290,17 +303,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
     </details>
   </details>
 
-  <details class="card" id="logCard">
-    <summary>📝 테스트 기록 보내기</summary>
-    <p class="mute">아이가 말한 내용과 음성 인식 결과가 모두 기록돼요. <b>공유하기</b>로 카카오톡 등에 보내거나 <b>복사</b>해서 Claude 대화창에 붙여 넣어 주세요.</p>
-    <div class="row">
-      <button class="btn blue small" id="logShare">📤 공유하기</button>
-      <button class="btn ghost small" id="logCopy">📋 복사</button>
-      <button class="btn ghost small" id="logClear">지우기</button>
-    </div>
-    <p class="mute" id="logState" style="margin:6px 0 0"></p>
-    <div class="logbox" id="logBox"></div>
-  </details>
+  
 
   <details class="card" id="settings">
     <summary>⚙️ 설정</summary>
@@ -443,7 +446,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 
 <script>
 {
-const APP_VER="14.4.3";
+const APP_VER="14.4.4";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1449,10 +1452,8 @@ async function playStory(){
   save();log("이야기 끝",{note:ST.story.id});$("#stDone").textContent=msg;
 }
 
-// ⚙️ 길게 누르기(1초)로 부모님 메뉴(콘텐츠 만들기·테스트 기록·설정)를 열고 닫아요
-{let gt=null;const g=$("#gear"),stop=()=>{clearTimeout(gt);gt=null};
- g.addEventListener("pointerdown",()=>{stop();gt=setTimeout(()=>{gt=null;const a=$("#parentArea");a.hidden=!a.hidden;if(!a.hidden){renderMaker();a.scrollIntoView({behavior:"smooth"})}},1000)});
- ["pointerup","pointerleave","pointercancel"].forEach(ev=>g.addEventListener(ev,stop));g.addEventListener("contextmenu",e=>e.preventDefault())}
+// ⚙️ 한 번 누르면 부모님 메뉴(테스트 기록 보내기·콘텐츠 만들기·설정)가 열리고 닫혀요
+$("#gear").onclick=()=>{const a=$("#parentArea");a.hidden=!a.hidden;if(!a.hidden){try{renderMaker()}catch(e){}const lc=$("#logCard");if(lc)lc.open=true;a.scrollIntoView({behavior:"smooth"})}};
 $("#storyBtn").onclick=()=>openStory(todayStory());
 $("#stPlay").onclick=()=>playStory();
 $("#stRestart").onclick=()=>{if(!ST)return;ST.tok++;stopSay();ST.playing=false;ST.i=0;$("#stDone").textContent="";playStory()};
@@ -1666,8 +1667,15 @@ window.__popoBack=()=>{try{
 /* 클라우드 콘텐츠 정보 (안드로이드 앱 안에서만) */
 function contentInfo(){try{return NATIVE&&NATIVE.contentInfo?JSON.parse(NATIVE.contentInfo()):null}catch(e){return null}}
 // 새 앱(APK)이 나오면 홈 맨 아래에 작게 알려줘요 (부모님용). 누르면 브라우저에서 voki.apk를 받아요
-const LATEST_APP="14.4.3",APK_URL="https://github.com/cometrojan/voki/raw/main/voki.apk";
+const LATEST_APP="14.4.4",APK_URL="https://github.com/cometrojan/voki/raw/main/voki.apk";
 const verLt=(a,b)=>{a=String(a).split(".").map(Number);b=String(b).split(".").map(Number);for(let i=0;i<3;i++){const x=a[i]||0,y=b[i]||0;if(x!==y)return x<y}return false};
+// 홈 맨 아래 작은 진단 줄: 앱 버전 · 콘텐츠 버전 · 어디서 받은 화면인지 · 마지막 받기 결과 (스크린샷으로 보내 주세요)
+function renderDiag(){const el=$("#diag");if(!el)return;const ci=contentInfo();
+  if(!ci){el.textContent="콘텐츠 "+APP_VER+" · 브라우저";return}
+  const t=ci.at?new Date(ci.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}):"";
+  const res=ci.err===undefined?"":ci.err==="loading"?" · 받는 중…":ci.err?" · 받기 실패: "+ci.err:" · 받기 성공"+(ci.bytes?" "+Math.round(ci.bytes/1024)+"KB":"");
+  el.textContent="앱 "+(ci.shell||"?")+" · 콘텐츠 "+APP_VER+" · "+(ci.served||ci.source||"")+(t?" ("+t+")":"")+res}
+setTimeout(renderDiag,0);setTimeout(renderDiag,4000);setTimeout(renderDiag,15000);
 function checkAppUpd(){const ci=contentInfo(),el=$("#appUpd");if(!el)return;const need=!!(ci&&verLt(ci.shell||"0",LATEST_APP));el.hidden=!need;
   if(need){const a=$("#appUpdA");a.href=APK_URL;a.textContent="🔄 새 앱이 나왔어요 ("+LATEST_APP+", 지금 "+(ci.shell||"?")+") · 눌러서 설치"}}
 // 앱이 뒤에 켜져 있다가 새 콘텐츠를 받으면: 홈 화면이면 바로, 아니면 홈으로 돌아올 때 새로 불러요
