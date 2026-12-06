@@ -428,7 +428,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 
 <script>
 {
-const APP_VER="14.3";
+const APP_VER="14.3.1";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1422,7 +1422,8 @@ function openStory(story){
   stopSay();ST={story,i:0,playing:false,tok:0,heard:new Set()};
   $("#stTitle").textContent=story.e+" "+story.title;$("#stKo").textContent=story.ko+" · 약 "+Math.max(1,Math.round(story.lines.length*4.5/60))+"분";
   $("#stLines").innerHTML=story.lines.map(([who,en,ko],i)=>{const v=VOICES[who];return `<div class="stl" data-i="${i}"><span class="who" style="background:${v.c}">${v.e} ${esc(who==="C"?CAPN():v.n)}</span><div><div class="en">${esc(val(en))}</div><div class="ko">${esc(val(ko))}</div></div></div>`}).join("");
-  $("#stHint").textContent=NATIVE&&typeof NATIVE.speakV!=="function"?"💡 인물마다 다른 목소리는 새 앱(설정의 '앱' 버전 14.2.1 이상)을 설치하면 나와요.":"";
+  {const ci=contentInfo(),old=NATIVE&&typeof NATIVE.speakV!=="function",h=$("#stHint");h.style.color=old?"var(--warn)":"#9aa3b2";h.style.fontSize=old?"":"11px";
+   h.textContent=old?"💡 인물마다 다른 목소리는 새 앱(14.2.1 이상)을 설치하면 나와요. 지금 앱 "+((ci&&ci.shell)||"14.1 이하"):(ci?"앱 "+(ci.shell||"?")+" · 콘텐츠 "+APP_VER:"");}
   if(NATIVE&&typeof NATIVE.voices==="function"&&!window.__vlogged){window.__vlogged=1;try{log("음성 목록",{note:NATIVE.voices()})}catch(e){}}
   drawStory();show("story");
 }
