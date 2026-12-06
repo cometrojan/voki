@@ -1571,10 +1571,14 @@ $("#rKnown").parentElement.addEventListener("click",e=>{const b=e.target.closest
 // 안드로이드 뒤로 가기: 앱을 끄지 않고 메인 화면으로 돌아가요 (홈에서 누를 때만 앱이 꺼져요)
 window.__popoBack=()=>{try{
   if(!$("#story").hidden){$("#stBack").click();return true}
-  if(!$("#play").hidden){if(G)$("#quitBtn").click();else{renderHome();show("home")}return true}
+  if(!$("#cut").hidden){$("#cut").click();return true}
+  if(!$("#play").hidden){if(G){$("#quitBtn").click();let n=0;const w=setInterval(()=>{if(!$("#result").hidden){clearInterval(w);$("#homeBtn").click()}else if(++n>40)clearInterval(w)},100)}else{renderHome();show("home")}return true}
   if(!$("#result").hidden){$("#homeBtn").click();return true}
   const a=$("#parentArea");if(a&&!a.hidden){a.hidden=true;window.scrollTo(0,0);return true}
   if($("#home").hidden){stopSay();renderHome();show("home");return true} // 다른 화면(예: 새로 생길 메뉴)도 메인으로
+  // 홈에서 메뉴 목록(출동 미션·Talk Time)이 펼쳐져 있으면 접고 맨 위로 가요. 다 접혀 있고 맨 위일 때만 앱이 닫혀요
+  let closed=false;["#ops","#scenes"].forEach(q=>{const e=$(q);if(e&&!e.hidden){e.hidden=true;closed=true}});
+  if(closed||window.scrollY>150){window.scrollTo({top:0,behavior:"smooth"});return true}
  }catch(e){}return false};
 /* 클라우드 콘텐츠 정보 (안드로이드 앱 안에서만) */
 function contentInfo(){try{return NATIVE&&NATIVE.contentInfo?JSON.parse(NATIVE.contentInfo()):null}catch(e){return null}}
