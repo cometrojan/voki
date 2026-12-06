@@ -483,7 +483,7 @@ body:not(.rep) #pronRow{display:none}
 
 <script>
 {
-const APP_VER="15.0";
+const APP_VER="15.0.1";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -595,7 +595,8 @@ function logText(){
 const NUMW=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen"];
 // 나이는 한국어 고유어로 읽어요 (7살 → 일곱 살, TTS가 "칠살"로 읽지 않게)
 const KAGE=n=>{const k=["","한","두","세","네","다섯","여섯","일곱","여덟","아홉"];n=+n;return n>=1&&n<=19?(n>=10?"열"+k[n-10]:k[n])+" 살":n+"살"};
-const NAME=()=>(S.set.name||"").trim()||"Captain";
+// 아이 영어 이름: 설정의 이름 → 없으면 계정(프로필) 이름이 영어일 때 그 이름 → 없으면 Captain
+const NAME=()=>{const n=(S.set.name||"").trim();if(n)return n;try{const p=PROF.list.find(x=>x.id===PROF.cur),pn=((p&&p.name)||"").trim();if(/^[A-Za-z][A-Za-z .'-]*$/.test(pn))return pn}catch(e){}return "Captain"};
 const AGE=()=>{const a=parseInt(S.set.age,10);return a>=0&&a<NUMW.length?a:8};
 /* good: 혼자서 맞는 문장 / key: 뜻은 통함 / fix: 자주 잘못 알아듣는 소리 고치기 */
 const ITEMS=[
@@ -1097,7 +1098,7 @@ function renderHome(){
   $("#logBox").textContent=LOG.length?logText().split("\n").slice(-40).join("\n"):"아직 기록이 없어요.";
   const w=[];
   if(!SR_OK)w.push("이 브라우저는 음성 인식을 지원하지 않아요. 안드로이드 <b>크롬</b>에서 열어 주세요.");
-  if(!(S.set.name||"").trim())w.push("부모님: 맨 아래 ⚙️를 1초 길게 누르면 설정이 열려요. 아이 영어 이름을 적어 주세요.");
+  if(NAME()==="Captain")w.push("부모님: 맨 아래 ⚙️를 누르면 설정이 열려요. ⚙️ 설정 카드에 아이 영어 이름을 적고 저장해 주세요.");
   if(!NATIVE&&location.protocol==="file:")w.push("파일로 직접 열면 마이크가 안 될 수 있어요.");
   $("#warn").hidden=!w.length;$("#warn").innerHTML=w.join("<br>");
 }
@@ -1835,7 +1836,7 @@ async function syncNow(quiet){
       const base=JSON.parse(localStorage.getItem(baseKey())||'{"total":0,"games":0,"days":{},"sec":{}}');
       const own={total:S.total-base.total,games:S.games-base.games,days:addMap(S.days,base.days,-1),sec:addMap(S.sec,base.sec,-1),
         stamps:S.stamps,bestStage:S.bestStage,items:S.items,units:UDONE,at:Date.now()};
-      R.devices[DEV]=own;R.id=PROF.cur;
+      if((S.set.name||"").trim())R.name=S.set.name.trim();else if(R.name){S.set.name=R.name}R.devices[DEV]=own;R.id=PROF.cur;
       const oth={total:0,games:0,days:{},sec:{}};let stamps={...S.stamps},best=S.bestStage||0,items={...S.items},units={...UDONE};
       for(const [d,v] of Object.entries(R.devices)){if(d===DEV)continue;oth.total+=v.total||0;oth.games+=v.games||0;oth.days=addMap(oth.days,v.days);oth.sec=addMap(oth.sec,v.sec);
         Object.assign(stamps,v.stamps||{});best=Math.max(best,v.bestStage||0);items=mergeItems(items,v.items);Object.assign(units,v.units||{})}
@@ -1864,7 +1865,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-sw],[data-
   if(b.dataset.sw)profSwitch(b.dataset.sw);
   else if(b.dataset.rn){const p=PROF.list.find(x=>x.id===b.dataset.rn);const row=b.closest(".acrow");
     row.innerHTML=`<input type="text" class="acin" value="${esc(p.name||"")}" placeholder="이름"><button class="btn blue small" data-ok="1">저장</button>`;
-    row.querySelector("[data-ok]").onclick=()=>{p.name=row.querySelector(".acin").value.trim();p.at=Date.now();profSave();renderAccounts();syncSoon(1000)}}
+    row.querySelector("[data-ok]").onclick=()=>{p.name=row.querySelector(".acin").value.trim();p.at=Date.now();profSave();if(p.id===PROF.cur&&!(S.set.name||"").trim()&&/^[A-Za-z][A-Za-z .'-]*$/.test(p.name)){S.set.name=p.name;save()}renderAccounts();renderHome();syncSoon(1000)}}
   else if(b.dataset.del){if(acDel!==b.dataset.del){acDel=b.dataset.del;renderAccounts();return}
     const id=acDel;acDel=null;PROF.list=PROF.list.filter(p=>p.id!==id);profSave();try{localStorage.removeItem("popo_v1@"+id);localStorage.removeItem("popo_units@"+id);localStorage.removeItem("popo_base@"+id)}catch(e){}renderAccounts()}});
 $("#acAdd").onclick=()=>{profAdd($("#acName").value);$("#acName").value=""};
@@ -1913,7 +1914,7 @@ function renderContent(){const ci=contentInfo();if(!ci){$("#cInfo").textContent=
 $("#cUpdate").onclick=()=>{if(!NATIVE||!NATIVE.updateContent){$("#cState").textContent="안드로이드 앱에서만 돼요";return}$("#cInfo").textContent="받는 중…";NATIVE.updateContent()};
 $("#cUrlSave").onclick=()=>{if(NATIVE&&NATIVE.setContentUrl){NATIVE.setContentUrl($("#cUrl").value);$("#cState").textContent="저장했어요. '지금 업데이트'를 눌러 주세요."}};
 $("#sSave").onclick=()=>{S.set.name=$("#sName").value.trim();S.set.age=parseInt($("#sAge").value,10)||8;S.set.key=$("#sKey").value.trim();S.set.region=$("#sRegion").value.trim()||"eastus";
-  const w=parseFloat($("#sWait").value);S.set.wait=isNaN(w)?0.5:Math.max(0,Math.min(5,w));const lw=parseFloat($("#sListen").value);S.set.listen=isNaN(lw)?8:Math.max(3,Math.min(20,lw));save();renderHome();$("#sState").textContent="저장했어요 ✓"};
+  const w=parseFloat($("#sWait").value);S.set.wait=isNaN(w)?0.5:Math.max(0,Math.min(5,w));const lw=parseFloat($("#sListen").value);S.set.listen=isNaN(lw)?8:Math.max(3,Math.min(20,lw));try{const p=curProf();if(S.set.name&&!p.name){p.name=S.set.name;p.at=Date.now();profSave();renderAccounts()}}catch(e){}save();renderHome();$("#sState").textContent="저장했어요 ✓"};
 $("#sTest").onclick=()=>say("Hi Captain! I'm "+(curChar().id==="toki"?"Toki":"your robot friend")+". Let's talk!");
 let resetArm=0;
 $("#sReset").onclick=()=>{
