@@ -251,22 +251,22 @@ body.calling #deco{display:none}
   </div>
   <div class="profbar" id="profBar" hidden></div>
   <div class="warnbox" id="warn" hidden></div>
-  <button class="btn bigbtn" id="bookBtn" style="background:#3a0ca3;color:#fff">📘 English Book <small style="font-size:.65em">· Unit 1</small></button>
+  <button class="btn bigbtn" id="bookBtn" style="background:#3a0ca3;color:#fff">📘 영어책 공부 <small style="font-size:.65em">· Unit 1</small></button>
   <div class="card">
     <div class="coinbar"><span>My Coins</span><span class="coinbig">🪙 <b id="hCoins">0</b></span></div>
     <div class="coinbar mute" style="font-size:16px;margin-top:4px"><span id="hLevel">Level 1</span><span id="hNext"></span></div>
     <div class="lvbar"><i id="hBar" style="width:0"></i></div>
     <div class="coinbar mute" style="font-size:16px;margin-top:10px"><span>매일 50코인 모으면 보물상자</span><span id="hToday">Today 0 / 50 🎁</span></div>
   </div>
-  <button class="btn bigbtn" id="startBtn">⚔️ Boss Battle <small style="font-size:.65em">· 3분</small></button>
+  <button class="btn bigbtn" id="startBtn">⚔️ 악당 물리치기 <small style="font-size:.65em">· 3분</small></button>
   <button class="btn bigbtn" id="opBtn" style="background:#ef476f;color:#fff">🚨 출동 미션</button>
   <div class="card" id="ops" hidden>
     <h3 style="margin:0">어디로 출동할까?</h3>
     <div id="opList"></div>
   </div>
-  <button class="btn blue bigbtn" id="talkBtn">💬 Talk Time</button>
+  <button class="btn blue bigbtn" id="talkBtn">💬 대화 놀이</button>
   <button class="btn bigbtn" id="storyBtn" style="background:#12b76a;color:#fff">🎧 오늘의 이야기 <small style="font-size:.65em">· 3분 듣기</small></button>
-  <button class="btn bigbtn" id="callBtn" style="background:#1f2a44;color:#fff">📞 Phone Call with Toki <small style="font-size:.65em">· 3분 통화</small></button>
+  <button class="btn bigbtn" id="callBtn" style="background:#1f2a44;color:#fff">📞 전화영어 <small style="font-size:.65em">· 토키와 3분 통화</small></button>
   <div class="card" id="scenes" hidden>
     <h3 style="margin:0">어떤 대화를 할까?</h3>
     <div id="sceneList"></div>
@@ -573,7 +573,7 @@ new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
 </script>
 <script>
 {
-const APP_VER="16.0";
+const APP_VER="16.0.1";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
