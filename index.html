@@ -207,6 +207,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
     <p class="mute" id="hello" style="margin:2px 0 0"></p>
   </div>
   <div class="warnbox" id="warn" hidden></div>
+  <button class="btn bigbtn" id="bookBtn" style="background:#3a0ca3;color:#fff">📘 English Book <small style="font-size:.65em">· Unit 1</small></button>
   <div class="card">
     <div class="coinbar"><span>My Coins</span><span class="coinbig">🪙 <b id="hCoins">0</b></span></div>
     <div class="coinbar mute" style="font-size:16px;margin-top:4px"><span id="hLevel">Level 1</span><span id="hNext"></span></div>
@@ -220,7 +221,6 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
     <div id="opList"></div>
   </div>
   <button class="btn blue bigbtn" id="talkBtn">💬 Talk Time</button>
-  <button class="btn bigbtn" id="bookBtn" style="background:#3a0ca3;color:#fff">📘 English Book <small style="font-size:.65em">· Unit 1</small></button>
   <button class="btn bigbtn" id="storyBtn" style="background:#12b76a;color:#fff">🎧 오늘의 이야기 <small style="font-size:.65em">· 3분 듣기</small></button>
   <div class="card" id="scenes" hidden>
     <h3 style="margin:0">어떤 대화를 할까?</h3>
@@ -443,7 +443,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 
 <script>
 {
-const APP_VER="14.4.1";
+const APP_VER="14.4.2";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
