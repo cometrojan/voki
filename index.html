@@ -246,6 +246,8 @@ body.calling #deco{display:none}
 #homeRobot{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tapcue{font-size:12px;color:#8a94a8;margin:16px 0 2px}
 .powerpill{margin:8px auto 0;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:9px 16px;background:linear-gradient(135deg,#1f2a44,#3a0ca3);color:#ffe08a;font:400 18px "Jua",sans-serif;box-shadow:0 3px 0 #0d1326}.powerpill b{color:#fff;font-size:20px}
+.ptest{display:flex;align-items:center;gap:8px;margin:6px 0 8px;font-weight:700;color:#b45309}.ptest input{width:22px;height:22px}
+body.ptestOn::before{content:"🧪 부모 테스트 모드";position:fixed;top:6px;left:6px;z-index:99;background:#b45309;color:#fff;font:700 12px system-ui,sans-serif;padding:4px 8px;border-radius:8px;opacity:.9;pointer-events:none}
 .gx{position:absolute;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}.gx svg,.gx img,.robot .gx img{position:static;width:100%;height:auto;display:block;overflow:visible;object-fit:fill}
 .gx .flame{animation:flame .35s ease-in-out infinite alternate;transform-origin:50% 0}
 @keyframes flame{to{opacity:.65;transform:scaleY(.8)}}
@@ -344,6 +346,7 @@ body.calling #deco{display:none}
   <div style="text-align:right;margin:0 0 6px"><button class="btn ghost small" id="pinChange" style="font-size:13px">🔑 설정 비밀번호 바꾸기</button></div>
   <details class="card" id="logCard" open>
     <summary>📝 테스트 기록 보내기</summary>
+    <label class="ptest"><input type="checkbox" id="pTest"> 🧪 부모 테스트 모드 (코인·학습기록 저장 안 함)</label>
     <p class="mute">아이가 말한 내용과 음성 인식 결과가 모두 기록돼요. <b>공유하기</b>로 카카오톡 등에 보내거나 <b>복사</b>해서 Claude 대화창에 붙여 넣어 주세요.</p>
     <div class="row">
       <button class="btn blue small" id="logShare">📤 공유하기</button>
@@ -597,7 +600,7 @@ body.calling #deco{display:none}
 
 <script>
 {
-const APP_VER="18.1";
+const APP_VER="18.2";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -696,8 +699,10 @@ function stageNow(){const k=Math.max(S.bestStage||0,stageFor(stampStreak()));if(
 
 /* ================= 테스트 기록 ================= */
 let LOG=(()=>{try{const l=JSON.parse(ls.get(LKEY)||"[]");return Array.isArray(l)?l:[]}catch(e){return []}})();
+/* 🧪 부모 테스트 모드: 이 폰에만 저장. 켜져 있으면 기록에 [부모테스트]가 붙고 코인·학습 기록·시간·도장이 쌓이지 않아요 */
+const PTEST=()=>localStorage.getItem("popo_ptest")==="1";
 function log(ev,data){
-  const d=new Date();
+  const d=new Date();if(PTEST())ev="[부모테스트] "+ev;
   LOG.push({t:dayStr(d)+" "+d.toTimeString().slice(0,8),ev,...data});
   if(LOG.length>600)LOG=LOG.slice(-600);
   ls.set(LKEY,JSON.stringify(LOG));
@@ -1364,7 +1369,7 @@ function realStart(mode,scene){
 function tick(){
   if(!G)return;
   const now=Date.now(),dt=Math.min(2,(now-G.last)/1000);G.last=now;
-  if(!document.hidden){const td=today();S.sec[td]=(S.sec[td]||0)+dt;
+  if(!document.hidden&&!PTEST()){const td=today();S.sec[td]=(S.sec[td]||0)+dt;
     if(!S.stamps[td]&&S.sec[td]>=STAMP_SEC){S.stamps[td]=1;G.stamped=true;save();addCoins(20,"Stamp! ⚡")}
     if(Math.random()<0.1)save()}
   if(G.mode==="op"){$("#pTime").textContent="🚨 "+Math.max(1,G.idx+1)+" / "+G.order.length;$("#pTime").classList.remove("low");return}
@@ -1407,12 +1412,13 @@ function advance(ok){
   car.style.left=(2+G.opDone/G.order.length*74)+"%";car.classList.remove("zoom");void car.offsetWidth;car.classList.add("zoom");
 }
 function addCoins(n,label){
-  if(!G||n<=0)return;G.coins+=n;S.total+=n;const td=today();S.days[td]=(S.days[td]||0)+n;save();
+  if(!G||n<=0)return;G.coins+=n;if(!PTEST()){S.total+=n;const td=today();S.days[td]=(S.days[td]||0)+n;save()}
   $("#pCoins").textContent=G.coins;
   const p=document.createElement("div");p.className="pop";p.textContent="+"+n+" 🪙"+(label?" "+label:"");document.body.appendChild(p);
   setTimeout(()=>p.remove(),1300);ding(n);
 }
 function record(item,st,said){
+  if(PTEST()){if(st!=="good"&&G&&G.mode!=="op"&&!item.drill){G.reask=G.reask||{};const id=item.id;if((G.reask[id]||0)<2){G.reask[id]=(G.reask[id]||0)+1;const base=G.order.find(x=>x.id===id&&!x.again)||item;G.pend=G.pend||[];if(!G.pend.some(x=>x.it.id===id))G.pend.push({it:{...base,again:true},wait:2})}}return} // 테스트 모드: 다시 묻기만 하고 저장은 안 해요
   const r=S.items[item.id]||{st:"",said:"",n:0};
   r.n++;if(said)r.said=said;
   const rank={practice:1,close:2,good:3};
@@ -1600,7 +1606,7 @@ function finish(done){
   if(g.ko)bonus.push("Boss KO ×"+g.ko+" (+"+g.ko*10+")");
   const td=today(),nowToday=S.days[td]||0;let chest=false;
   if(g.startToday<50&&nowToday>=50){addCoins(10,"");chest=true}
-  S.games++;
+  if(!PTEST())S.games++;
   const newSt=[];for(let lv=level(g.startTotal)+1;lv<=level(S.total);lv++){const s=STICKERS[(lv-2)%STICKERS.length];newSt.push(lv);S.stickers.push(s)}
   const newChars=CHARS.filter(c=>c.need>g.startTotal&&c.need<=S.total&&!(S.got&&S.got[c.id])),newBg=BGS.filter(b=>b.need>g.startTotal&&b.need<=S.total);
   if(newChars.length){S.got=S.got||{};newChars.forEach(c=>S.got[c.id]=1);S.char=newChars[newChars.length-1].id;S.chAt=Date.now();mountRobots()} // 새 친구가 열리면 바로 그 친구로 바꿔 줘요
@@ -2369,6 +2375,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("#shop [data-buy]
     say(k.toUpperCase()+" up!",0.9)}
   renderShop()});
 $("#shopBtn").onclick=openShop;
+{const c=$("#pTest");c.checked=PTEST();document.body.classList.toggle("ptestOn",c.checked);c.onchange=()=>{try{localStorage.setItem("popo_ptest",c.checked?"1":"0")}catch(e){}document.body.classList.toggle("ptestOn",c.checked);log(c.checked?"테스트 모드 켬":"테스트 모드 끔",{})}}
 $("#homeRobot").addEventListener("click",()=>{const r=$("#homeRobot .robot");if(r&&!r._busy){ding(1);transformOne(r);log("홈 변신",{})}});$("#shBack").onclick=()=>{renderHome();show("home")};
 
 // 안드로이드 뒤로 가기: 앱을 끄지 않고 메인 화면으로 돌아가요 (홈에서 누를 때만 앱이 꺼져요)
