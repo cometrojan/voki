@@ -196,25 +196,22 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 .list li{margin:6px 0;font-size:18px}
 .warnbox{background:#fff1f3;border:2px solid var(--bad);border-radius:16px;padding:12px;margin:10px 0;font-size:15px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#mouthGuide{display:flex;gap:10px;align-items:center;text-align:left;background:#f3f7ff;border:1.5px solid #d6e4f5;border-radius:16px;padding:8px 10px;margin:8px 0 4px;color:#22303f}
-#mouthGuide[hidden]{display:none}
-#mouthGuide .mgv{flex:0 0 88px;background:linear-gradient(#f6f9ff,#e3ecff);border-radius:14px;cursor:pointer;line-height:0}
-#mouthGuide .mgv svg{width:88px;height:auto}
-#mouthGuide .mgt{flex:1;min-width:0}
-#mouthGuide .mgr{display:flex;gap:5px;margin-bottom:4px}
-#mouthGuide .mgtab{border:1.5px solid #c9d6ea;background:#fff;color:#3b4658;border-radius:10px;padding:2px 11px;font:400 15px "Jua",sans-serif;cursor:pointer;position:relative}
-#mouthGuide .mgtab.hit:after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#ff6b8a}
-#mouthGuide .mgtab.on{background:#2b5cff;border-color:#2b5cff;color:#fff}
-#mouthGuide .mgh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
-#mouthGuide .mgb{font:400 14px "Jua",sans-serif;color:#2b5cff}
-#mouthGuide .mgw{font:400 20px "Jua",sans-serif}
-#mouthGuide .pk{color:#ff3d6a;text-decoration:underline;text-underline-offset:3px}
-#mouthGuide .mgtip{margin:3px 0 1px;font-size:13.5px;line-height:1.35}
-#mouthGuide .mgno{margin:0;font-size:12.5px;color:#d6335a;font-weight:700}
-.bubble.rep #mouthGuide{background:#262b3a;border-color:#3a4157;color:#e5e9f2}
-.bubble.rep #mouthGuide .mgtab{background:#1c1f2a;border-color:#3a4157;color:#cfd6e6}
-.bubble.rep #mouthGuide .mgtab.on{background:#2b5cff;border-color:#2b5cff;color:#fff}
-.bubble.rep #mouthGuide .mgb{color:#8fa8ff}.bubble.rep #mouthGuide .mgw{color:#fff}.bubble.rep #mouthGuide .mgno{color:#ffb4c2}
+#pronp .pptabs{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin:8px 0 0}
+#pronp .pptab{border:2px solid #d6e4f5;background:#fff;border-radius:12px;padding:4px 9px;font:400 16px "Jua",sans-serif;color:#3b4658}
+#pronp .pptab.on{background:#1f2a44;border-color:#1f2a44;color:#fff}
+#pronp .pword{font:400 50px/1.1 "Jua",sans-serif;text-align:center;margin:10px 0 6px;color:#1f2a44}
+#pronp .pword .pk,#pronp .ppw .pk{color:#ff3d6a;text-decoration:underline;text-underline-offset:4px}
+#pronp .pstage{position:relative;background:linear-gradient(#f6f9ff,#eaf1ff);border-radius:20px;cursor:pointer;max-width:360px;margin:0 auto}
+#pronp .mouth{display:block;width:100%;height:auto}
+#ppStep{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:700 14px system-ui,sans-serif;color:#5b7cff}
+#pronp .ptip{font-size:18px;line-height:1.45;margin:10px 0 2px;color:#22303f}
+#pronp .pno{font-size:15px;color:#d6335a;margin:0 0 8px;font-weight:700}
+#pronp .ppwords{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 10px}
+#pronp .ppw{border:2px solid #d6e4f5;background:#fff;border-radius:14px;padding:8px 4px;font:400 20px "Jua",sans-serif;color:#1f2a44}
+#pronp .ppw.on{border-color:#2b5cff;background:#eef3ff}
+#pronp .prow{display:flex;gap:8px}#pronp .prow .btn{flex:1}
+#pronp .ppfb{text-align:center;font:400 22px "Jua",sans-serif;min-height:30px;margin:8px 0 0;color:#2b5cff}
+#pronp .ppfb.good{color:#12b76a}#pronp .ppfb.warn{color:#f08c00}
 .pchip{border:0;border-radius:99px;padding:8px 14px;font:700 16px/1.2 system-ui,sans-serif;background:#1f2a44;color:#fff;box-shadow:0 3px 0 #0e1528;cursor:pointer}
 .pchip .pk,.pword .pk{color:#ff6b8a;text-decoration:underline;text-underline-offset:3px}
 #pron{position:fixed;inset:0;z-index:60;background:rgba(10,16,32,.72);display:flex;align-items:center;justify-content:center;padding:12px}
@@ -314,6 +311,7 @@ body.ptestOn::before{content:"🧪 부모 테스트 모드";position:fixed;top:6
   </div>
   <button class="btn bigbtn" id="startBtn">⚔️ 악당 물리치기 <small style="font-size:.65em">· 3분</small></button>
   <button class="btn bigbtn" id="opBtn" style="background:#ef476f;color:#fff">🚨 출동 미션</button>
+  <button class="btn bigbtn" id="pronBtn" style="background:#1f2a44;color:#fff">👄 발음 연습하기 <small style="font-size:.65em">· F V TH</small></button>
   <div class="card" id="ops" hidden>
     <h3 style="margin:0">어디로 출동할까?</h3>
     <div id="opList"></div>
@@ -546,6 +544,10 @@ body.ptestOn::before{content:"🧪 부모 테스트 모드";position:fixed;top:6
   <div class="stabs"><button class="stab" data-t="gear">🛡️ 장비 상점</button><button class="stab" data-t="up">⚡ 능력치 강화</button></div>
   <div id="shBody"></div>
 </section>
+<section class="screen" id="pronp" hidden>
+  <div class="top"><span class="pill">👄 발음 연습</span><button class="btn ghost small" id="ppBack" aria-label="닫기">✕</button></div>
+  <div id="ppBody"></div>
+</section>
 <section class="screen" id="book" hidden>
   <div class="top"><span class="pill" id="bkPill">📘 English Book</span><button class="btn ghost small" id="bkBack" aria-label="닫기">✕</button></div>
   <div id="bkBody"></div>
@@ -617,7 +619,7 @@ body.ptestOn::before{content:"🧪 부모 테스트 모드";position:fixed;top:6
 
 <script>
 {
-const APP_VER="18.3.1";
+const APP_VER="18.4";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1289,7 +1291,7 @@ setInterval(()=>{if(RM)return;robots(r=>{if(r._busy||!r.offsetParent||r.classLis
   const b=r; // 로봇과 장비가 함께 움직이도록 통째로 움직여요
   const k=Math.random()<.5?[{transform:"none"},{transform:"translateY(-16px) rotate(-3deg)",offset:.35},{transform:"translateY(0) scale(1.03,.97)",offset:.7},{transform:"none"}]:[{transform:"none"},{transform:"rotate(-4deg)"},{transform:"rotate(4deg)"},{transform:"none"}];
   b.animate(k,{duration:700,easing:"ease-in-out"})})},4500);
-function show(id){if(id==="home"&&pendingReload){location.reload();return}["home","play","result","story","book","call","shop"].forEach(s=>$("#"+s).hidden=s!==id);window.scrollTo(0,0)}
+function show(id){if(id==="home"&&pendingReload){location.reload();return}["home","play","result","story","book","call","shop","pronp"].forEach(s=>$("#"+s).hidden=s!==id);window.scrollTo(0,0)}
 function charCard(c,{sel,lock}={}){
   const d=document.createElement("button");d.className="char"+(sel?" sel":"")+(lock?" lock":"");d.dataset.c=c.id;
   d.style.cssText=`--c1:${c.c[0]};--c1d:${c.c[1]};--c2:${c.c[2]};--c2d:${c.c[3]}`;
@@ -1466,7 +1468,6 @@ async function nextItem(){
   G.idx++;const it=G.order[G.idx];G.item=it;G.phase="answer";document.body.classList.remove("rep");G.tries=0;G.att=0;G.miss=0;G.busy=false;const tok=++G.token;tick();
   setUI({mode:(it.again?"🔁 한 번 더! ":"")+(it.drill?"🔁 바꿔 말하기 "+it.n+"/"+it.of+" · 영어로!":G.mode==="op"?"🚨 출동 미션 "+(G.idx+1)+"/"+G.order.length:it.mission?"🎯 영어로 말해 봐요!":G.mode==="talk"?"대화 놀이 · "+RNAME():RNAME()+"의 질문"),
     pic:it.pic,q:it.mission?it.q:capFix(it.q),sub:it.mission?"":capKo(it.ko),hint:it.mission?it.ko:""});
-  try{pronHook((it.mission?"":capFix(it.q))+" "+(typeof it.model==="function"?it.model():it.model||""),false)}catch(e){}
   if(it.rep)return goRepeat("잘 듣고 따라 말해요 👂");
   micIdle(RJ("이","가")+" 말하는 중…");
   await sayItem();
@@ -1498,7 +1499,7 @@ function paintRep(extra,markMiss){if(!G||G.phase!=="repeat")return;const u=new S
 function goRepeat(intro,saidHtml){
   const it=G.item,m=it.model();G.phase="repeat";G.tries=0;G.miss=0;G.busy=false;const tok=++G.token;
   setUI({mode:"이제 따라 말해요...",pic:it.pic,q:m,sub:mkOf(it),said:"",fb:intro,fbc:"warn",help:false});
-  G.repGot=new Set();$("#q").innerHTML=repSpans(it);try{pronHook(m)}catch(e){}document.body.classList.add("rep");$("#repN").textContent=it.rep?"1/2":"";
+  G.repGot=new Set();$("#q").innerHTML=repSpans(it);document.body.classList.add("rep");$("#repN").textContent=it.rep?"1/2":"";
   micIdle("잘 듣고 따라 말해요");
   setTimeout(async()=>{if(!alive(tok))return;await say(m,0.8);if(alive(tok))autoListen(tok,300)},1200);
 }
@@ -2065,26 +2066,43 @@ function pronOpen(list,i=0){
 }
 function pronClose(go){const ov=document.getElementById("pron");if(!ov||ov.hidden)return false;cancelAnimationFrame(pronRafs.pm);stopSay();ov.hidden=true;
   if(go&&G&&G.phase==="repeat"&&!G.busy){const t=++G.token;setTimeout(()=>{if(alive(t))runListen(t)},300)}return true}
-// 👄 입모양 가이드: 문장에 f·v·th 단어가 있을 때만 #play 화면에 나와요. F · V · TH 탭은 늘 있고, 문장에 맞는 소리가 저절로 골라져요.
-// 따라 말하기 때는 문장 속 단어(예: teeth)를, 질문 때는 답을 알려주지 않도록 예시 단어를 보여줘요. 그림을 누르면 크게 보며 소리도 들어요.
-const PRON_EX={th:"three",dh:"this",f:"five",v:"very",r:"red",l:"lion",z:"zoo"};
-const MG={sel:null,list:[],show:false};
-const MG_K=["f","v","th","dh"];
-function pronHook(sentence,showWord=true){MG.list=pronFind(sentence,MG_K);MG.show=showWord;
-  const box=document.getElementById("mouthGuide");cancelAnimationFrame(pronRafs.mg);
-  if(!MG.list.length){if(box){box.hidden=true;box.innerHTML=""}return}
-  MG.sel=MG.list[0].k;mgRender()}
-function mgRender(){let box=document.getElementById("mouthGuide");
-  if(!box){box=document.createElement("div");box.id="mouthGuide";$("#ko").insertAdjacentElement("afterend",box)}
-  box.hidden=false;cancelAnimationFrame(pronRafs.mg);const k=MG.sel,P=PRON[k],hit=MG.list.find(x=>x.k===k),w=MG.show&&hit?hit.w:PRON_EX[k];
-  const tabs=[["f","F"],["v","V"],[MG.list.some(x=>x.k==="dh")&&!MG.list.some(x=>x.k==="th")?"dh":"th","TH"]];
-  box.innerHTML=`<div class="mgv">${pronSvg("mg")}</div>
-   <div class="mgt"><div class="mgr">${tabs.map(([kk,lb])=>`<button class="mgtab${(kk===k||(lb==="TH"&&/^d?th$|^dh$/.test(k)))?" on":""}${MG.list.some(x=>x.k===kk)?" hit":""}" data-k="${kk}">${lb}</button>`).join("")}</div>
-    <div class="mgh"><span class="mgb">👄 ${esc(P.ko)}</span><b class="mgw">${pronMark(w,k)}</b></div>
-    <p class="mgtip">${esc(P.tip)}</p><p class="mgno">⚠️ ${esc(P.no)}</p></div>`;
-  pronDraw(PRON_N,"mg");setTimeout(()=>{if(document.getElementById("mgOpen")&&MG.sel===k)pronAnim(k,2600,"mg","")},600);
-  box.onclick=e=>{const t=e.target.closest(".mgtab");if(t){MG.sel=t.dataset.k;mgRender();return}
-    if(e.target.closest(".mgv,.mgh")){const l=[{k,w}];MG.list.forEach(x=>{if(x.k!==k)l.push(x)});pronOpen(MG.show?l:[{k,w}],0)}}}
+/* ================= 👄 발음 연습: 입모양은 이 메뉴에서만 보여요 ================= */
+const PP_TABS=[["f","F"],["v","V"],["th","TH"],["dh","TH 울림"],["r","R"],["l","L"],["z","Z"]];
+const PP_WORDS={f:["five","fish","fast","food","friend","coffee"],v:["very","van","vest","seven","love","violin"],
+ th:["three","thanks","think","teeth","bath","mouth"],dh:["this","that","they","mother","father","brother"],
+ r:["red","run","rain","rabbit","rice","robot"],l:["lion","lemon","look","leg","play","blue"],z:["zoo","zebra","zero","zipper","lazy","buzz"]};
+let PP={k:"f",w:"five",busy:false};
+function ppDone(){const d=today();if(!S.pronDay||S.pronDay.d!==d)S.pronDay={d,w:[]};return S.pronDay}
+function openPron(){stopSay();PP.busy=false;renderPron();show("pronp")}
+function renderPron(){const {k,w}=PP,P=PRON[k],done=ppDone().w;
+  $("#ppBody").innerHTML=`<div class="pptabs">${PP_TABS.map(([kk,lb])=>`<button class="pptab${kk===k?" on":""}" data-k="${kk}">${lb}</button>`).join("")}</div>
+   <p class="pword">${pronMark(w,k)}</p>
+   <div class="pstage" id="ppStage">${pronSvg("pp")}<span id="ppStep"></span></div>
+   <p class="ptip">${esc(P.tip)}</p><p class="pno">⚠️ ${esc(P.no)}</p>
+   <div class="ppwords">${PP_WORDS[k].map(x=>`<button class="ppw${x===w?" on":""}" data-w="${x}">${done.includes(k+":"+x)?"✅ ":""}${pronMark(x,k)}</button>`).join("")}</div>
+   <div class="prow"><button class="btn blue" id="ppSlow">🐢 천천히 듣기</button><button class="btn ghost" id="ppNorm">🔊 한 번 더</button></div>
+   <button class="btn bigbtn" id="ppSay" style="background:#12b76a;color:#fff">🗣️ 내가 말해 보기</button>
+   <p class="ppfb" id="ppFb"></p>`;
+  pronDraw(PRON_N,"pp");
+  const b=$("#ppBody");
+  b.querySelectorAll(".pptab").forEach(x=>x.onclick=()=>{if(PP.busy)return;PP.k=x.dataset.k;PP.w=PP_WORDS[PP.k][0];renderPron();ppPlay(0.45)});
+  b.querySelectorAll(".ppw").forEach(x=>x.onclick=()=>{if(PP.busy)return;PP.w=x.dataset.w;renderPron();ppPlay(0.45)});
+  $("#ppStage").onclick=()=>ppPlay(0.45);$("#ppSlow").onclick=()=>ppPlay(0.45);$("#ppNorm").onclick=()=>ppPlay(0.8);
+  $("#ppSay").onclick=ppTry}
+async function ppPlay(rate){if(PP.busy)return;pronAnim(PP.k,rate<0.6?3200:2200,"pp","ppStep");await sleep(rate<0.6?650:450);await say(PP.w,rate)}
+async function ppTry(){if(PP.busy)return;PP.busy=true;const {k,w}=PP,fb=$("#ppFb");stopSay();
+  fb.className="ppfb";fb.textContent="지금 말해요!";beep();pronAnim(k,3000,"pp","ppStep");
+  const r=await listenRetry([w],0);if($("#pronp").hidden||PP.w!==w){PP.busy=false;return}
+  const ok=(r.alts||[]).some(a=>(" "+norm(a)+" ").includes(" "+norm(w)+" "));
+  log(PTEST()?"[부모테스트] 발음 연습":"발음 연습",{note:k+" "+w,said:(r.alts||[]).slice(0,3).join(" / "),ok});
+  const dd=ppDone(),key=k+":"+w;let coin=0;
+  if(ok&&!dd.w.includes(key)){dd.w.push(key);coin=1;if(!PTEST()){S.total+=1;const td=today();S.days[td]=(S.days[td]||0)+1}save()}
+  PP.busy=false;
+  if(ok){fb.className="ppfb good";fb.textContent="Perfect! 🎉"+(coin?" +1 🪙":"");
+    b0:{const btn=document.querySelector('.ppw[data-w="'+w+'"]');if(btn&&!btn.textContent.startsWith("✅"))btn.innerHTML="✅ "+pronMark(w,k)}}
+  else{fb.className="ppfb warn";fb.textContent=r.alts&&r.alts.length?"아까워요! 입모양을 보고 한 번 더 해 봐요 💪":"잘 안 들렸어요. 조금 더 크게 말해 봐요!"}}
+$("#pronBtn").onclick=openPron;
+$("#ppBack").onclick=()=>{stopSay();listenCancelled=true;if(stopCurrent)stopCurrent();cancelAnimationFrame(pronRafs.pp);renderHome();show("home")};
 /* ================= 👥 계정: 아이별 프로필 + 두 폰 기록 합치기(비공개 저장소) =================
    기록은 공개 voki 저장소가 아니라 비공개 저장소(기본 cometrojan/voki-data)의 profiles/<id>.json 에 저장해요.
    폰마다 자기가 쌓은 기록(코인·날짜별 시간)만 'devices.<폰id>'에 쓰고, 화면에는 모든 폰의 기록을 더해서 보여줘요. */
@@ -2420,6 +2438,7 @@ $("#homeRobot").addEventListener("click",()=>{const r=$("#homeRobot .robot");if(
 window.__popoBack=()=>{try{
   if(!$("#call").hidden){endCall(false);renderHome();show("home");return true}
   if(pronClose(false))return true;
+  if(!$("#pronp").hidden){$("#ppBack").click();return true}
   if(!$("#story").hidden){$("#stBack").click();return true}
   if(!$("#cut").hidden){$("#cut").click();return true}
   if(!$("#play").hidden){if(G){$("#quitBtn").click();let n=0;const w=setInterval(()=>{if(!$("#result").hidden){clearInterval(w);$("#homeBtn").click()}else if(++n>40)clearInterval(w)},100)}else{renderHome();show("home")}return true}
