@@ -600,7 +600,7 @@ body.ptestOn::before{content:"🧪 부모 테스트 모드";position:fixed;top:6
 
 <script>
 {
-const APP_VER="18.2";
+const APP_VER="18.2.1";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1301,7 +1301,7 @@ function renderHome(){
   const hc=$("#hChars");hc.innerHTML="";CHARS.forEach(c=>hc.appendChild(charCard(c,{sel:c.id===curChar().id,lock:!charOpen(c)})));MYSTERY.forEach(n=>hc.insertAdjacentHTML("beforeend",`<div class="char lock mystery"><div class="mq">❔</div><b>🔒 ???</b><span class="mute">🪙 ${n}</span></div>`));
   const nc=CHARS.find(c=>!charOpen(c));$("#hCharNext").textContent=nc?"코인 "+(nc.need-t)+"개 더 모으면 새 친구 '"+nc.n+"' 등장! 눌러서 친구를 바꿔요.":"모든 로봇 친구를 모았어요! 👑";
   $("#hBgs").innerHTML=BGS.map(b=>`<span class="${t>=b.need?"on":""} ${b===curBg()?"cur":""}">${t>=b.need?"":"🔒 "}${esc(b.n)}${t>=b.need?"":" 🪙"+b.need}</span>`).join("");
-  {const top=level(S.total),ls=[];for(let l=2;l<=top;l++)ls.push(l);$("#hStickers").innerHTML=ls.length?ls.reverse().map(medalCard).join(""):'<span class="empty">아직 없어요. 코인 100개를 모으면 첫 메달!</span>'}
+  {const top=level(S.total),ls=[];for(let l=2;l<=top;l++)ls.push(l);$("#hStickers").innerHTML=ls.length?ls.map(medalCard).join(""):'<span class="empty">아직 없어요. 코인 100개를 모으면 첫 메달!</span>'}
   $("#hello").textContent=S.games?"Ready, "+NAME()+"? Let's go!":"변신 로봇이 영어로 물어봐요. 대장이 대답하면 말 코인!";
   $("#stOther").innerHTML=STORIES.map(st=>`<button class="scene" data-st="${st.id}"><span class="e">${st.e}</span><span><b>${esc(st.title)}</b><span class="mute">${esc(st.ko)}</span></span></button>`).join("");
   $("#opList").innerHTML=OPS.map(op=>`<button class="scene" data-o="${op.id}"><span class="e">${op.e}</span><span><b>${esc(op.title)}</b><span class="mute">${esc(op.story)}</span></span></button>`).join("");
