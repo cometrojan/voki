@@ -597,7 +597,7 @@ body.calling #deco{display:none}
 
 <script>
 {
-const APP_VER="18.0.3";
+const APP_VER="18.1";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -736,7 +736,8 @@ const ITEMS=[
  {id:"feel",mk:()=>"저는 행복해요.",topic:"기분",pic:"😊",q:"Hi! How are you?",ko:"안녕! 기분이 어때?",model:()=>"I'm happy.",
   good:/\bi am (very |so |really )?(fine|good|great|happy|ok|okay|sad|tired|hungry|sleepy|excited|well|angry|cool|bored|super)\b/,key:/fine|good|great|happy|ok|okay|sad|tired|sleepy|excited/},
  {id:"name",mk:()=>"제 이름은 "+NAME()+"예요.",topic:"이름",pic:"🙋",q:"What's your name?",ko:"이름이 뭐야?",model:()=>"My name is "+NAME()+".",
-  good:/\b(my name is|i am) [a-z]{2,}/,key:/./},
+  good:/\b(my name is|i am) [a-z]{2,}/,key:/./,
+  fix:()=>[[/\bmy name is (yeah )?[a-z]{2,}( john)?\b/g,"my name is "+norm(NAME())]]}, // 아이 이름은 자주 다르게 들려요 (legend, diego, kitchen…)
  {id:"age",mk:()=>"저는 "+KAGE(AGE())+"이에요.",topic:"나이",pic:"🎂",q:"How old are you?",ko:"몇 살이야?",model:()=>"I'm "+NUMW[AGE()]+" years old.",
   good:/\bi am \d+( years old\b|$)/,key:/\d|old|year/,
   fix:()=>[[/\b(easter|eastern|east here|is there)( old)?\b/g,AGE()+" years old"],[/\bate\b/g,"8"],[/\bi am a (\d+)/g,"i am $1"],[/\bears? old\b/g,"years old"]]},
@@ -851,7 +852,67 @@ const SCENES=[
    {id:"s_bag",mk:()=>"책이 있어.",topic:"가방 속",pic:"🎒",q:"What's in your bag?",ko:"가방에 뭐가 있어?",model:()=>"I have a book.",
     good:/\b(i have (an? |my |some |\d+ )?[a-z]{2,}|there is (an? )?[a-z]{2,}|it is (an? |my )?[a-z]{2,})/,key:/book|pencil|water|bottle|lunch|snack|toy/},
    {id:"s_fun",mk:()=>"너도! 안녕!",topic:"인사하기",pic:"🏫",q:"Have a good day!",ko:"좋은 하루 보내!",model:()=>"You too! Bye!",
-    good:/\b(you too|thank you|thanks|bye|see you)\b/,key:/you|thank|bye/}]}
+    good:/\b(you too|thank you|thanks|bye|see you)\b/,key:/you|thank|bye/}]},
+ {id:"ice",e:"❄️",title:"Ice Kingdom",desc:"Frost와 함께 · 추운 겨울 날씨와 옷차림을 말해요",turns:[
+   {id:"s_cold",mk:()=>"네, 정말 추워요!",topic:"날씨",pic:"🥶❄️",q:"Brrr! Is it cold outside?",ko:"으으! 밖이 추워?",model:()=>"Yes, it is very cold!",
+    good:/\b(yes it is( very| so| really)? cold|it is( very| so| really)? (cold|freezing)|no it is not)\b/,key:/yes|no|cold|freezing/},
+   {id:"s_coat",mk:()=>"코트를 입어야 해요.",topic:"옷 입기",pic:"🧥🧤",q:"What do you need to wear?",ko:"뭘 입어야 할까?",model:()=>"I need to wear a coat.",
+    good:/\b(i (need to |want to |have to )?wear (a |my )?(coat|jacket|gloves|hat|scarf)|put on (a |my )?(coat|jacket|gloves|hat))\b/,key:/wear|coat|jacket|gloves|hat/},
+   {id:"s_snowman",mk:()=>"눈사람을 만들고 싶어요!",mission:true,topic:"겨울 놀이",pic:"⛄",q:"Frost와 눈사람을 만들고 싶다고 말해 봐요!",ko:"힌트: I want to make ...",model:()=>"I want to make a snowman.",
+    good:/\bi want to (make|build) a snowman\b/,key:/snowman|make|build|snow/},
+   {id:"s_cocoa",mk:()=>"따뜻한 코코아 주세요!",mission:true,topic:"따뜻한 음료",pic:"☕",q:"몸을 녹일 따뜻한 코코아를 부탁해 봐요!",ko:"힌트: Can I have some ...?",model:()=>"Can I have some hot chocolate, please?",
+    good:/\b((can|may) i have (some )?(hot chocolate|cocoa|warm milk|tea)|i want (some )?(hot chocolate|cocoa))\b/,key:/chocolate|cocoa|hot|warm|drink/}
+ ]},
+ {id:"build",e:"🚧",title:"Construction Site",desc:"Titan과 함께 · 큰 트럭과 안전을 말해요",turns:[
+   {id:"s_truck",mk:()=>"우와, 정말 크다!",topic:"크기 말하기",pic:"🚚🏗️",q:"Look at my big truck! How is it?",ko:"내 큰 트럭 좀 봐! 어때?",model:()=>"It is very big!",
+    good:/\b(it is( very| so| really)? (big|huge|strong|cool|heavy|awesome))\b/,key:/big|huge|strong|cool|heavy/},
+   {id:"s_heavy",mk:()=>"이 상자는 너무 무거워요.",topic:"상태 표현",pic:"📦💪",q:"Can you lift this heavy box?",ko:"이 무거운 상자 들 수 있어?",model:()=>"No, it is too heavy.",
+    good:/\b(yes i can|no i can not|it is( too| very| so)? heavy)\b/,key:/yes|no|heavy|can|lift/},
+   {id:"s_careful",mk:()=>"조심하세요!",mission:true,topic:"안전 외치기",pic:"⚠️👷",q:"트럭이 지나가요! 조심하라고 외쳐 봐요!",ko:"힌트: Be ...!",model:()=>"Be careful!",
+    good:/\b(be careful|watch out|look out)\b/,key:/careful|watch|look/},
+   {id:"s_build",mk:()=>"우리는 다리를 만들고 있어요.",topic:"만들기",pic:"🌉",q:"What are you building?",ko:"뭘 만들고 있니?",model:()=>"I am building a bridge.",
+    good:/\b(i am|we are) (building|making) (a |the )?[a-z]{2,}\b/,key:/build|make|bridge|house|road|tower/}
+ ]},
+ {id:"ninja_m",e:"🥷",title:"Secret Ninja Mission",desc:"Ninja와 함께 · 조용히 숨고 길을 찾아요",turns:[
+   {id:"s_quiet",mk:()=>"쉿! 조용히 해야 해요.",mission:true,topic:"조용히 하기",pic:"🤫🌙",q:"들키지 않게 조용히 하라고 말해 봐요!",ko:"힌트: Be ...!",model:()=>"Be quiet, please.",
+    good:/\b(be quiet|shh+ be quiet|keep quiet)\b/,key:/quiet|shh|silent/},
+   {id:"s_hide",mk:()=>"문 뒤에 숨어 있어요.",topic:"위치 말하기",pic:"🚪👀",q:"Where is the robot hiding?",ko:"로봇이 어디에 숨어 있어?",model:()=>"It is behind the door.",
+    good:/\b(it is|he is|the robot is) (behind|under|in|on|next to) (the |a )?[a-z]{2,}\b/,key:/behind|under|in|on|door|box|tree/},
+   {id:"s_fast",mk:()=>"닌자는 정말 빨라요!",topic:"빠르기 표현",pic:"💨⚡",q:"How fast can Ninja run?",ko:"Ninja는 얼마나 빨리 달릴 수 있어?",model:()=>"Ninja can run very fast!",
+    good:/\b(ninja|he|it|i) can run( very| so| really)? fast\b/,key:/fast|quick|run/},
+   {id:"s_found",mk:()=>"열쇠를 찾았어요!",mission:true,topic:"발견하기",pic:"🗝️✨",q:"비밀 열쇠를 찾았다고 외쳐 봐요!",ko:"힌트: I found ...!",model:()=>"I found the key!",
+    good:/\bi found (the |a )?(key|secret|door|treasure)\b/,key:/found|find|key/}
+ ]},
+ {id:"race",e:"⚡",title:"Lightning Race",desc:"Volt와 함께 · 출발 신호와 승리를 외쳐요",turns:[
+   {id:"s_ready",mk:()=>"네, 준비됐어요!",topic:"준비 확인",pic:"🏁🏎️",q:"Are you ready to race?",ko:"경주할 준비 됐어?",model:()=>"Yes, I am ready!",
+    good:/\b(yes i am( ready)?|i am ready)\b/,key:/yes|ready/},
+   {id:"s_go",mk:()=>"출발!",mission:true,topic:"출발 신호",pic:"🚦⚡",q:"준비, 땅! 출발을 외쳐 봐요!",ko:"힌트: Ready, set, ...!",model:()=>"Ready, set, go!",
+    good:/\b(ready set go|go go go|let us go)\b/,key:/go|start|ready/},
+   {id:"s_win",mk:()=>"우리가 이겼어요!",mission:true,topic:"승리 환호",pic:"🏆🎉",q:"1등으로 결승선을 통과했어요! 우리가 이겼다고 외쳐요!",ko:"힌트: We ...!",model:()=>"We won!",
+    good:/\b(we won|i won|we are the winners?|number one)\b/,key:/won|win|winner|first/},
+   {id:"s_racefun",mk:()=>"정말 신났어요!",topic:"소감 말하기",pic:"😄⚡",q:"How was the race?",ko:"경주 어땠어?",model:()=>"It was so fun!",
+    good:/\b(it was( so| very| really)? (fun|exciting|great|awesome|cool))\b/,key:/fun|exciting|great|awesome|cool/}
+ ]},
+ {id:"ocean",e:"🌊",title:"Ocean Rescue",desc:"Wave와 함께 · 바다 동물과 구조 활동을 말해요",turns:[
+   {id:"s_sea",mk:()=>"돌고래가 보여요!",topic:"바다 동물",pic:"🐬🌊",q:"What do you see in the ocean?",ko:"바닷속에서 뭐가 보여?",model:()=>"I see a dolphin.",
+    good:/\bi (see|can see) (a |an |some |\d+ )?(dolphin|whale|fish|shark|turtle|octopus|crab|starfish)[a-z]*\b/,key:/dolphin|whale|fish|shark|turtle|octopus|see/},
+   {id:"s_save",mk:()=>"아기 거북이를 도와주자!",mission:true,topic:"구조 요청",pic:"🐢🆘",q:"그물에 걸린 아기 거북이를 도와주자고 말해 봐요!",ko:"힌트: Let's help ...!",model:()=>"Let's help the baby turtle!",
+    good:/\b(let us|we need to|i want to) (help|save) (the |a )?(baby )?(turtle|dolphin|fish|whale)\b/,key:/help|save|turtle|dolphin|fish/},
+   {id:"s_dive",mk:()=>"깊이 잠수할 수 있어요.",topic:"능력 말하기",pic:"🤿💦",q:"Can Wave dive deep?",ko:"Wave는 깊이 잠수할 수 있어?",model:()=>"Yes, Wave can dive deep.",
+    good:/\b(yes( wave| he| it)? can|(wave|he|it) can dive( deep)?)\b/,key:/yes|dive|swim|can/},
+   {id:"s_safe",mk:()=>"이제 안전해요!",topic:"안심하기",pic:"😊🌈",q:"Is the turtle safe now?",ko:"거북이가 이제 안전해?",model:()=>"Yes, it is safe now!",
+    good:/\b(yes it is( safe)?|it is safe( now)?)\b/,key:/yes|safe/}
+ ]},
+ {id:"space",e:"🚀",title:"Space Station",desc:"Galaxy와 함께 · 별과 행성, 우주여행을 말해요",turns:[
+   {id:"s_stars",mk:()=>"별이 정말 많아요!",topic:"밤하늘 보기",pic:"✨🌌",q:"Look out the window! What do you see?",ko:"창밖을 봐! 뭐가 보여?",model:()=>"I see many stars!",
+    good:/\bi (see|can see) (many |lots of |a lot of |bright |the )?(stars|planets|moon|earth)\b/,key:/star|planet|moon|earth|space|see/},
+   {id:"s_moon",mk:()=>"달에 가고 싶어요.",topic:"우주 여행",pic:"🌕🚀",q:"Where do you want to fly?",ko:"어디로 날아가고 싶어?",model:()=>"I want to fly to the moon.",
+    good:/\bi want to (fly|go) to (the )?(moon|mars|stars|space|sun)\b/,key:/moon|mars|star|space|fly|go/},
+   {id:"s_alien",mk:()=>"안녕, 우주 친구!",mission:true,topic:"우주 인사",pic:"👽👋",q:"귀여운 외계인 친구를 만났어요! 영어로 인사해 봐요!",ko:"힌트: Hello, space ...!",model:()=>"Hello, space friend!",
+    good:/\b(hello|hi)( space)? friend\b/,key:/hello|hi|friend/},
+   {id:"s_earth",mk:()=>"지구로 돌아갈 시간이에요.",topic:"귀환하기",pic:"🌍🏠",q:"Are you ready to go back to Earth?",ko:"지구로 돌아갈 준비 됐어?",model:()=>"Yes, let's go back to Earth!",
+    good:/\b(yes|let us go( back)? to earth|i am ready)\b/,key:/yes|earth|back|home|ready/}
+ ]}
 ];
 /* 출동 미션: 도시에 사건이 생겨요. 대장이 영어로 말하면 로봇이 출동해서 해결해요 */
 const OPS=[
@@ -889,17 +950,21 @@ let ALL=Object.values(BY);
 const NUMMAP={zero:"0",one:"1",two:"2",three:"3",four:"4",five:"5",six:"6",seven:"7",eight:"8",nine:"9",ten:"10",eleven:"11",twelve:"12",thirteen:"13",fourteen:"14",fifteen:"15"};
 const CONTR=[[/\bi'm\b/g,"i am"],[/\bit's\b/g,"it is"],[/\bshe's\b/g,"she is"],[/\bhe's\b/g,"he is"],[/\bthat's\b/g,"that is"],[/\bwhat's\b/g,"what is"],[/\bname's\b/g,"name is"],
  [/\bdon't\b/g,"do not"],[/\bdoesn't\b/g,"does not"],[/\bcan't\b/g,"can not"],[/\bcannot\b/g,"can not"],[/\bisn't\b/g,"is not"],[/\baren't\b/g,"are not"],[/\bi've\b/g,"i have"],[/\bthere's\b/g,"there is"],
- [/\bi'll\b/g,"i will"],[/\byou'll\b/g,"you will"],[/\bdidn't\b/g,"did not"],[/\bwasn't\b/g,"was not"],[/\btime's\b/g,"time is"]];
+ [/\blet's\b/g,"let us"],[/\bwe're\b/g,"we are"],[/\byou're\b/g,"you are"],[/\bthey're\b/g,"they are"],[/\bi'll\b/g,"i will"],[/\byou'll\b/g,"you will"],[/\bdidn't\b/g,"did not"],[/\bwasn't\b/g,"was not"],[/\btime's\b/g,"time is"]];
 function norm(s){
   let t=" "+String(s||"").toLowerCase().replace(/[’`]/g,"'").replace(/[^a-z0-9' ]+/g," ")+" ";
   for(const [r,v] of CONTR)t=t.replace(r,v);
   return t.replace(/'/g,"").split(/\s+/).filter(Boolean).map(w=>NUMMAP[w]||(w==="ok"?"okay":w)).join(" ");
 }
 // 로봇 이름·아이 이름은 휴대폰이 자주 다르게 알아들어요 (Voki → pokey 등)
-function nameFix(n){n=(" "+n+" ").replace(/ (voki|vokey|voky|vokie|vokki|bokey|boki|bokie|bocky|poki|pokey|poky|pokie|vogue|volky|volkie|hokey|toki|turkey|tokey|toky|tokki|talkie|talky|tokyo) /g," voki ")
+function nameFix(n){n=(" "+n+" ").replace(/ (bucky|pookie|foki|boky|forky|voki|vokey|voky|vokie|vokki|bokey|boki|bokie|bocky|poki|pokey|poky|pokie|vogue|volky|volkie|hokey|toki|turkey|tokey|toky|tokki|talkie|talky|tokyo) /g," voki ")
   .replace(/ (emart|imart|email|e mail) /g," e mart ").replace(/ tooth (paste|brush|brushes) /g," tooth$1 ");
   return n.trim()}
-function fixed(item,text){let n=nameFix(norm(text));if(item.fix)for(const [r,v] of item.fix())n=n.replace(r,v);return n.replace(/\s+/g," ").trim()}
+// 진짜 영어 단어라서 아무 데서나 바꾸면 안 되는 오인식은, 목표 문장에 그 이름이 있을 때만 바꿔요 (18.1, 테스트 기록)
+const SCOPED_FIX=[[/\bvoki\b/,/\b(focus|lucky|turkey)\b/g,"voki"],[/\bminsu\b/,/\b(mean to|mean too|mintu|meantu|miso|mensa)\b/g,"minsu"],
+ [/\b(twelve|12)\b/,/\btrap(ped)?\b/g,"12"],[/\blive with\b/,/\bevery my\b/g,"i live with my"]];
+function fixed(item,text){let n=nameFix(norm(text));if(item.fix)for(const [r,v] of item.fix())n=n.replace(r,v);
+  try{const m=" "+nameFix(norm(item.model()))+" ";for(const [t,r,v] of SCOPED_FIX)if(t.test(m))n=n.replace(r,v)}catch(e){}return n.replace(/\s+/g," ").trim()}
 /* 목표 문장의 단어를 하나도 빠짐없이 순서대로 말했는지 봐요 (He ↔ She 처럼 한 단어만 달라도 다시!) */
 const SOFT=["voki","minsu","mina"];
 // 이름은 소리 뼈대(자음)로만 비교해요: 예) Minsu ≈ "min soo" / Kitchen, YouTube는 안 돼요
@@ -1398,6 +1463,9 @@ function repSpans(it){const toks=it.model().trim().split(/\s+/);let k=0;
     return `<span class="rw" data-i="${idx.join(",")}">${esc(t)}</span>`}).join(" ")}
 const gotOf=(it,text)=>text?matchInfo(it,text).got:new Set();
 const refLen=it=>fixed(it,it.model()).split(" ").filter(Boolean).length;
+// "I'm eight years old"에서 앞의 I'm만 먹힌 경우("8 years old")는 통과해요
+function subjOnlyMiss(it){const ref=fixed(it,it.model()).split(" ").filter(Boolean);if(ref.length<4)return false;const SUBJ=new Set(["i","am","he","she","it","is","we","you","they","are"]);
+  for(let i=0;i<ref.length;i++)if(!G.repGot.has(i)&&!(i<2&&SUBJ.has(ref[i])))return false;return true}
 function repAll(it,extra){const u=new Set([...G.repGot,...(extra||[])]);for(let i=0;i<refLen(it);i++)if(!u.has(i))return false;return true}
 // 말한 단어를 파란색으로 칠해요. 한 번 파래진 단어는 계속 파란색이에요
 function paintRep(extra,markMiss){if(!G||G.phase!=="repeat")return;const u=new Set([...G.repGot,...(extra||[])]);
@@ -1497,7 +1565,7 @@ async function doRepeat(tok){
     // 1순위 문장 + 한 단어만 다른 후보(He/She) 중에서 파란 단어가 가장 많아지는 걸 써요
     said=alts[0]||"";let best=gotOf(it,said);
     for(const a of alts.slice(1))if(oneWordApart(said,a)){const g=gotOf(it,a);if(g.size>best.size){best=g;said=a}}
-    best.forEach(i=>G.repGot.add(i));pass=!!said&&repAll(it);
+    best.forEach(i=>G.repGot.add(i));pass=!!said&&(repAll(it)||subjOnlyMiss(it));
     if(!pass&&said&&refLen(it)<=2){const ref=fixed(it,m).split(" ").filter(Boolean),ws=new Set(alts.flatMap(a=>fixed(it,a).split(" ").filter(Boolean)));
       const near=w=>[...ws].some(h=>h===w||(ALIKE[w]||[]).includes(h)||lev(h,w)<=(w.length<=5?1:2)||(skel(h)&&skel(h)===skel(w)));
       if(ref.every(near)){ref.forEach((w,i)=>G.repGot.add(i));pass=true;log("비슷한 소리로 통과",{id:it.id,heard:alts.join(" / ")})}}
@@ -2231,6 +2299,8 @@ let gearUid=0;
 // 홈·상점 로봇 위에 메달과 장비를 얹어요 (로봇 그림 비율 308:560 기준 위치)
 /* 로봇 그림마다 손·목·어깨·발 위치 (그림 가로·세로 % 기준). 칼과 블래스터는 로봇 뒤에 두어 주먹이 손잡이를 쥔 것처럼 보여요 */
 const RB_ASP={toki:308/560,red:384/560,purple:308/560,green:327/560,aurora:348/560,king:451/560,frost:306/560,titan:330/560,ninja:266/560,volt:290/560,wave:300/560,galaxy:287/560};
+/* 체형별 보정 (사용자 요청): sc=장비 크기 배율, blF=블래스터를 날개 앞에, blY=블래스터 높이(%), shX=방패 가로 이동(%) */
+const RB_FIT={aurora:{blF:1,blY:-3},king:{blF:1,blY:-3,sc:1.05},titan:{sc:1.18,blY:-2},ninja:{sc:.9,shX:-3},frost:{blF:1,blY:-2},galaxy:{blF:1,blY:-1}};
 const RB_ANCH={toki:{rh:[10,55],lh:[81,55],neck:[45,23],sh:[77,22],lf:[23,95],rf:[76,95]},
  red:{rh:[17,57],lh:[89,57],neck:[50,22],sh:[84,21],lf:[24,96],rf:[81,96]},
  purple:{rh:[9,56],lh:[82,56],neck:[50,22],sh:[80,22],lf:[16,95],rf:[74,95]},
@@ -2244,23 +2314,23 @@ const RB_ANCH={toki:{rh:[10,55],lh:[81,55],neck:[45,23],sh:[77,22],lf:[23,95],rf
  wave:{rh:[10,47],lh:[82,47],neck:[43,19],sh:[82,18],lf:[18,95],rf:[77,95]},
  galaxy:{rh:[7,50],lh:[84,50],neck:[45,20],sh:[84,20],lf:[17,95],rf:[77,95]}};
 function gearLayer(kind){gearState();const lv=level(S.total||0),u=++gearUid,eq=S.equip,back=[],front=[];
-  const A=RB_ANCH[kind]||RB_ANCH.toki,asp=RB_ASP[kind]||RB_ASP.toki,X=h=>h/asp; // 세로(H) 비율 크기를 가로(W) % 로
+  const A=RB_ANCH[kind]||RB_ANCH.toki,asp=RB_ASP[kind]||RB_ASP.toki,X=h=>h/asp,F=RB_FIT[kind]||{},sc=F.sc||1; // 세로(H) 비율 크기를 가로(W) % 로
   const box=(x,y,wH,extra="")=>`left:${x}%;top:${y}%;width:${X(wH)}%;${extra}`;
   const im=(id,k)=>`<img src="${GEAR_IMG[k||id]}" alt="">`;
-  const sw=gearOf(eq.sword);if(sw&&GEAR_IMG[sw.id]){const h=46,w=h*GEAR_ASP[sw.id]; // Gemini 그림: 손잡이(위에서 86%)를 주먹 뒤에
+  const sw=gearOf(eq.sword);if(sw&&GEAR_IMG[sw.id]){const h=46*sc,w=h*GEAR_ASP[sw.id]; // Gemini 그림: 손잡이(위에서 86%)를 주먹 뒤에
     back.push(`<div class="gx gx-sword" style="${box(A.rh[0]-X(w)/2,A.rh[1]-h*.86,w,"transform:rotate(-16deg);transform-origin:50% 86%")}">${im(sw.id)}</div>`)}
   else if(sw){const h=42,w=h*40/130; // 손잡이(위에서 85%)가 주먹에
     back.push(`<div class="gx" style="${box(A.rh[0]-X(w)/2,A.rh[1]-h*.85,w,"transform:rotate(-16deg);transform-origin:50% 85%")}">${gearSvg(sw,u+"sw")}</div>`)}
-  const bl=gearOf(eq.blaster);if(bl&&GEAR_IMG[bl.id]){const w=40,h=w/GEAR_ASP[bl.id]; // 어깨 뒤에서 앞으로 겨눠요
-    back.push(`<div class="gx" style="${box(A.sh[0]-X(w)*.3,A.sh[1]-h*.55,w,"transform:rotate(-12deg);transform-origin:30% 55%")}">${im(bl.id)}</div>`)}
+  const bl=gearOf(eq.blaster);if(bl&&GEAR_IMG[bl.id]){const w=40*sc,h=w/GEAR_ASP[bl.id]; // 어깨 뒤에서 앞으로 겨눠요 (날개 로봇은 날개 앞에)
+    (F.blF?front:back).push(`<div class="gx" style="${box(A.sh[0]-X(w)*.3,A.sh[1]-h*.55+(F.blY||0),w,"transform:rotate(-12deg);transform-origin:30% 55%")}">${im(bl.id)}</div>`)}
   else if(bl){const w=40,h=w*60/130; // 뒤쪽(30,29)이 어깨 뒤에
     back.push(`<div class="gx" style="${box(A.sh[0]-X(w)*30/130,A.sh[1]-h*29/60,w,"transform:rotate(-14deg);transform-origin:23% 48%")}">${gearSvg(bl,u+"bl")}</div>`)}
   const bt=gearOf(eq.boots);if(bt&&GEAR_IMG[bt.id+"L"])for(const [k,f] of [["L",A.lf],["R",A.rf]]){const w=10,id=bt.id+k,h=w/GEAR_ASP[id]; // 발목 추진기, 불꽃은 아래로
     front.push(`<div class="gx" style="${box(f[0]-X(w)/2,f[1]-h*.3,w)}">${im(id)}</div>`)}
   else if(bt)for(const [k,f] of [["l",A.lf],["r",A.rf]]){const w=17;
     front.push(`<div class="gx" style="${box(f[0]-X(w)/2,f[1]-1.5,w)}">${gearSvg(bt,u+"bt"+k,1)}</div>`)}
-  const sh=gearOf(eq.shield);if(sh&&GEAR_IMG[sh.id]){const w=19,h=w/GEAR_ASP[sh.id];
-    front.push(`<div class="gx gx-shield" style="${box(A.lh[0]-X(w)/2,A.lh[1]-h*.72,w)}">${im(sh.id)}</div>`)}
+  const sh=gearOf(eq.shield);if(sh&&GEAR_IMG[sh.id]){const w=19*sc,h=w/GEAR_ASP[sh.id];
+    front.push(`<div class="gx gx-shield" style="${box(A.lh[0]+(F.shX||0)-X(w)/2,A.lh[1]-h*.72,w)}">${im(sh.id)}</div>`)}
   else if(sh){const w=19,h=w*100/80; // 팔뚝에 차요
     front.push(`<div class="gx gx-shield" style="${box(A.lh[0]-X(w)/2,A.lh[1]-h*.78,w)}">${gearSvg(sh,u+"sh")}</div>`)}
   if(false){const w=12; // 메달은 로봇에 걸지 않아요 (사용자 요청, 18.0.2)
