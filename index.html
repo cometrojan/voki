@@ -197,6 +197,7 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 .warnbox{background:#fff1f3;border:2px solid var(--bad);border-radius:16px;padding:12px;margin:10px 0;font-size:15px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #mouthGuide{display:flex;gap:10px;align-items:center;text-align:left;background:#f3f7ff;border:1.5px solid #d6e4f5;border-radius:16px;padding:8px 10px;margin:8px 0 4px;color:#22303f}
+#mouthGuide[hidden]{display:none}
 #mouthGuide .mgv{flex:0 0 88px;background:linear-gradient(#f6f9ff,#e3ecff);border-radius:14px;cursor:pointer;line-height:0}
 #mouthGuide .mgv svg{width:88px;height:auto}
 #mouthGuide .mgt{flex:1;min-width:0}
@@ -616,7 +617,7 @@ body.ptestOn::before{content:"🧪 부모 테스트 모드";position:fixed;top:6
 
 <script>
 {
-const APP_VER="18.3";
+const APP_VER="18.3.1";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1998,8 +1999,8 @@ const PRON_N={w:58,ou:5,od:9,tout:0,tip:0,buzz:0,air:0,shut:0};
 const PRON_DH=new Set(["this","that","these","those","they","them","their","there","then","than","mother","father","brother","other","another","weather","together","either","neither","without","smooth","breathe"]);
 const PRON_SKIP=new Set(["the","with","of","if","for","from","all","will","really","please","are","or","your","for","her","girl","world"]);
 // 문장에서 연습할 단어 고르기: 소리마다 가장 긴 단어 하나씩 (작은 단어 the, for 같은 건 빼요), 최대 2개
-function pronFind(sentence){const ws=String(sentence).match(/[A-Za-z']+/g)||[],out=[];
-  for(const k of Object.keys(PRON)){const c=ws.filter(w=>{const lw=w.toLowerCase();if(w.length<3||PRON_SKIP.has(lw)||!PRON[k].re.test(w))return false;
+function pronFind(sentence,only){const ws=String(sentence).match(/[A-Za-z']+/g)||[],out=[];
+  for(const k of Object.keys(PRON)){if(only&&!only.includes(k))continue;const c=ws.filter(w=>{const lw=w.toLowerCase();if(w.length<3||PRON_SKIP.has(lw)||!PRON[k].re.test(w))return false;
       if(k==="dh")return PRON_DH.has(lw);if(PRON_DH.has(lw))return k!=="th"&&PRON[k].re.test(w.replace(/th/ig,""));
       return !(k!=="th"&&/th/i.test(w)&&!PRON[k].re.test(w.replace(/th/ig,"")))});
     if(c.length)out.push({k,w:c.sort((a,b)=>b.length-a.length)[0]})}
@@ -2064,17 +2065,19 @@ function pronOpen(list,i=0){
 }
 function pronClose(go){const ov=document.getElementById("pron");if(!ov||ov.hidden)return false;cancelAnimationFrame(pronRafs.pm);stopSay();ov.hidden=true;
   if(go&&G&&G.phase==="repeat"&&!G.busy){const t=++G.token;setTimeout(()=>{if(alive(t))runListen(t)},300)}return true}
-// 👄 입모양 가이드: #play 화면에 항상 보여요. F · V · TH 탭은 늘 있고, 문장에 맞는 소리가 저절로 골라져요.
+// 👄 입모양 가이드: 문장에 f·v·th 단어가 있을 때만 #play 화면에 나와요. F · V · TH 탭은 늘 있고, 문장에 맞는 소리가 저절로 골라져요.
 // 따라 말하기 때는 문장 속 단어(예: teeth)를, 질문 때는 답을 알려주지 않도록 예시 단어를 보여줘요. 그림을 누르면 크게 보며 소리도 들어요.
 const PRON_EX={th:"three",dh:"this",f:"five",v:"very",r:"red",l:"lion",z:"zoo"};
 const MG={sel:null,list:[],show:false};
-function pronHook(sentence,showWord=true){MG.list=pronFind(sentence);MG.show=showWord;
-  const top=MG.list.find(x=>["f","v","th","dh"].includes(x.k))||MG.list[0];MG.sel=top?top.k:(MG.sel||"f");mgRender()}
+const MG_K=["f","v","th","dh"];
+function pronHook(sentence,showWord=true){MG.list=pronFind(sentence,MG_K);MG.show=showWord;
+  const box=document.getElementById("mouthGuide");cancelAnimationFrame(pronRafs.mg);
+  if(!MG.list.length){if(box){box.hidden=true;box.innerHTML=""}return}
+  MG.sel=MG.list[0].k;mgRender()}
 function mgRender(){let box=document.getElementById("mouthGuide");
   if(!box){box=document.createElement("div");box.id="mouthGuide";$("#ko").insertAdjacentElement("afterend",box)}
-  cancelAnimationFrame(pronRafs.mg);const k=MG.sel,P=PRON[k],hit=MG.list.find(x=>x.k===k),w=MG.show&&hit?hit.w:PRON_EX[k];
+  box.hidden=false;cancelAnimationFrame(pronRafs.mg);const k=MG.sel,P=PRON[k],hit=MG.list.find(x=>x.k===k),w=MG.show&&hit?hit.w:PRON_EX[k];
   const tabs=[["f","F"],["v","V"],[MG.list.some(x=>x.k==="dh")&&!MG.list.some(x=>x.k==="th")?"dh":"th","TH"]];
-  MG.list.filter(x=>!["f","v","th","dh"].includes(x.k)).forEach(x=>tabs.push([x.k,x.k.toUpperCase()]));
   box.innerHTML=`<div class="mgv">${pronSvg("mg")}</div>
    <div class="mgt"><div class="mgr">${tabs.map(([kk,lb])=>`<button class="mgtab${(kk===k||(lb==="TH"&&/^d?th$|^dh$/.test(k)))?" on":""}${MG.list.some(x=>x.k===kk)?" hit":""}" data-k="${kk}">${lb}</button>`).join("")}</div>
     <div class="mgh"><span class="mgb">👄 ${esc(P.ko)}</span><b class="mgw">${pronMark(w,k)}</b></div>
