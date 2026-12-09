@@ -281,7 +281,7 @@ body.ptestOn::before{content:"🧪 부모 테스트 모드";position:fixed;top:6
     <div class="robotslot" id="homeRobot"></div>
     <div class="tapcue">👆 로봇을 누르면 자동차로 변신!</div>
     <span class="stagebadge" id="hStage"></span>
-    <h1 id="hTitle">Talk with Voki</h1>
+    <h1 id="hTitle">Voki</h1>
     <div class="hstats" id="hStats"></div>
     <button class="powerpill" id="shopBtn">⚡ POWER <b id="hPower">0</b> · 🛠️ 로봇 강화</button>
     <p class="mute" id="hello" style="margin:2px 0 0"></p>
@@ -600,7 +600,7 @@ body.ptestOn::before{content:"🧪 부모 테스트 모드";position:fixed;top:6
 
 <script>
 {
-const APP_VER="18.2.1";
+const APP_VER="18.2.2";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1288,7 +1288,7 @@ function renderHome(){
   $("#hBar").style.width=((t%LVSTEP)/LVSTEP*100)+"%";
   $("#hToday").textContent="Today "+Math.min(td,50)+" / 50 "+(td>=50?"🎁 Opened!":"🎁");
   const st=stampStreak(),k=stageNow(),sec=S.sec[today()]||0;
-  $("#hTitle").textContent="Talk with "+RNAME();
+  $("#hTitle").textContent="Voki";
   $("#hStage").textContent=STAGES[k].e+" "+RNAME()+" · "+STAGES[k].n+" · 🗺️ "+curBg().n;
   $("#hStreak").textContent="⚡ "+st+(st===1?" day":" days")+(k<STAGES.length-1?" · Upgrade in "+Math.max(1,STAGES[k+1].d-st)+(Math.max(1,STAGES[k+1].d-st)===1?" day":" days"):"");
   $("#hMin").textContent=S.stamps[today()]?"Stamp done! ✅":"Today "+Math.floor(sec/60)+" / 5 min";
