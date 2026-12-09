@@ -196,8 +196,24 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 .list li{margin:6px 0;font-size:18px}
 .warnbox{background:#fff1f3;border:2px solid var(--bad);border-radius:16px;padding:12px;margin:10px 0;font-size:15px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#pronRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0 2px}
-body:not(.rep) #pronRow{display:none}
+#mouthGuide{display:flex;gap:10px;align-items:center;text-align:left;background:#f3f7ff;border:1.5px solid #d6e4f5;border-radius:16px;padding:8px 10px;margin:8px 0 4px;color:#22303f}
+#mouthGuide .mgv{flex:0 0 88px;background:linear-gradient(#f6f9ff,#e3ecff);border-radius:14px;cursor:pointer;line-height:0}
+#mouthGuide .mgv svg{width:88px;height:auto}
+#mouthGuide .mgt{flex:1;min-width:0}
+#mouthGuide .mgr{display:flex;gap:5px;margin-bottom:4px}
+#mouthGuide .mgtab{border:1.5px solid #c9d6ea;background:#fff;color:#3b4658;border-radius:10px;padding:2px 11px;font:400 15px "Jua",sans-serif;cursor:pointer;position:relative}
+#mouthGuide .mgtab.hit:after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;background:#ff6b8a}
+#mouthGuide .mgtab.on{background:#2b5cff;border-color:#2b5cff;color:#fff}
+#mouthGuide .mgh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer}
+#mouthGuide .mgb{font:400 14px "Jua",sans-serif;color:#2b5cff}
+#mouthGuide .mgw{font:400 20px "Jua",sans-serif}
+#mouthGuide .pk{color:#ff3d6a;text-decoration:underline;text-underline-offset:3px}
+#mouthGuide .mgtip{margin:3px 0 1px;font-size:13.5px;line-height:1.35}
+#mouthGuide .mgno{margin:0;font-size:12.5px;color:#d6335a;font-weight:700}
+.bubble.rep #mouthGuide{background:#262b3a;border-color:#3a4157;color:#e5e9f2}
+.bubble.rep #mouthGuide .mgtab{background:#1c1f2a;border-color:#3a4157;color:#cfd6e6}
+.bubble.rep #mouthGuide .mgtab.on{background:#2b5cff;border-color:#2b5cff;color:#fff}
+.bubble.rep #mouthGuide .mgb{color:#8fa8ff}.bubble.rep #mouthGuide .mgw{color:#fff}.bubble.rep #mouthGuide .mgno{color:#ffb4c2}
 .pchip{border:0;border-radius:99px;padding:8px 14px;font:700 16px/1.2 system-ui,sans-serif;background:#1f2a44;color:#fff;box-shadow:0 3px 0 #0e1528;cursor:pointer}
 .pchip .pk,.pword .pk{color:#ff6b8a;text-decoration:underline;text-underline-offset:3px}
 #pron{position:fixed;inset:0;z-index:60;background:rgba(10,16,32,.72);display:flex;align-items:center;justify-content:center;padding:12px}
@@ -600,7 +616,7 @@ body.ptestOn::before{content:"🧪 부모 테스트 모드";position:fixed;top:6
 
 <script>
 {
-const APP_VER="18.2.2";
+const APP_VER="18.3";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1449,6 +1465,7 @@ async function nextItem(){
   G.idx++;const it=G.order[G.idx];G.item=it;G.phase="answer";document.body.classList.remove("rep");G.tries=0;G.att=0;G.miss=0;G.busy=false;const tok=++G.token;tick();
   setUI({mode:(it.again?"🔁 한 번 더! ":"")+(it.drill?"🔁 바꿔 말하기 "+it.n+"/"+it.of+" · 영어로!":G.mode==="op"?"🚨 출동 미션 "+(G.idx+1)+"/"+G.order.length:it.mission?"🎯 영어로 말해 봐요!":G.mode==="talk"?"대화 놀이 · "+RNAME():RNAME()+"의 질문"),
     pic:it.pic,q:it.mission?it.q:capFix(it.q),sub:it.mission?"":capKo(it.ko),hint:it.mission?it.ko:""});
+  try{pronHook((it.mission?"":capFix(it.q))+" "+(typeof it.model==="function"?it.model():it.model||""),false)}catch(e){}
   if(it.rep)return goRepeat("잘 듣고 따라 말해요 👂");
   micIdle(RJ("이","가")+" 말하는 중…");
   await sayItem();
@@ -1963,11 +1980,13 @@ $("#quitBtn").onclick=()=>{if(!G)return;tick();finish(false)};
 $("#rKnown").parentElement.addEventListener("click",e=>{const b=e.target.closest(".say");if(b)say(b.dataset.t,0.8)});
 /* ================= 👄 발음 코치: 한국 아이가 어려워하는 소리(th, f, v, r, l, z)를 입 모양 애니메이션으로 보여줘요 ================= */
 const PRON={
- th:{re:/th/i,ko:"th 소리",tip:"혀끝을 윗니와 아랫니 사이로 살짝 내밀어요. 그대로 바람을 '스~' 내보내요.",no:"ㅆ, ㄷ 소리가 아니에요!",
+ th:{re:/th/i,ko:"th 소리",tip:"혀끝을 윗니와 아랫니 사이로 살짝 내밀어요. 목은 울리지 않고 바람만 '스~' 내보내요.",no:"'ㅆ'·'ㄷ'처럼 혀를 입안에 숨기지 않아요!",
    t:{w:56,ou:13,od:16,tout:1,tip:0,buzz:0,air:1}},
- f:{re:/f|ph/i,ko:"f 소리",tip:"윗니로 아랫입술을 살짝 물어요. 그대로 바람을 '프~' 하고 불어요.",no:"ㅍ 소리가 아니에요!",
+ dh:{re:/th/i,ko:"th 소리 (울림)",tip:"혀끝을 윗니와 아랫니 사이로 살짝 내밀고, 목을 '웅~' 울리며 소리 내요.",no:"'ㄷ'처럼 혀를 입안에 숨기지 않아요!",
+   t:{w:56,ou:13,od:16,tout:1,tip:0,buzz:1,air:0}},
+ f:{re:/f|ph/i,ko:"f 소리",tip:"윗니로 아랫입술을 살짝 물어요. 그대로 바람을 '프~' 하고 불어요.",no:"'ㅍ'처럼 세게 터뜨리지 않아요! 바람이 길게 나와요.",
    t:{w:54,ou:16,od:-10,tout:0,tip:0,buzz:0,air:1}},
- v:{re:/v/i,ko:"v 소리",tip:"f처럼 윗니로 아랫입술을 물고, 목을 울리며 '브~' 소리를 내요. 입술이 간질간질해요!",no:"ㅂ 소리가 아니에요!",
+ v:{re:/v/i,ko:"v 소리",tip:"f처럼 윗니로 아랫입술을 물고, 목을 울리며 '브~' 소리를 내요. 입술이 간질간질해요!",no:"'ㅂ'처럼 입술을 닫았다 떼지 않아요!",
    t:{w:54,ou:16,od:-10,tout:0,tip:0,buzz:1,air:0}},
  r:{re:/(^|[^aeiou])r(?=[aeiouy])/i,ko:"r 소리",tip:"입술을 '우' 하고 동그랗게 모아요. 혀끝은 아무 데도 닿지 않게 뒤로 살짝 말아요.",no:"ㄹ 소리가 아니에요!",
    t:{w:34,ou:12,od:14,tout:0,tip:0,buzz:0,air:0}},
@@ -1976,16 +1995,19 @@ const PRON={
  z:{re:/z/i,ko:"z 소리",tip:"이를 살짝 다물고 벌처럼 '즈즈즈~' 떨리는 소리를 내요.",no:"ㅈ 소리가 아니에요!",
    t:{w:60,ou:5,od:5,tout:0,tip:0,buzz:1,air:0,shut:1}}};
 const PRON_N={w:58,ou:5,od:9,tout:0,tip:0,buzz:0,air:0,shut:0};
-const PRON_SKIP=new Set(["the","they","them","then","there","that","this","these","those","than","with","of","if","for","from","all","will","really","please","are","or","your","for","her","girl","world"]);
+const PRON_DH=new Set(["this","that","these","those","they","them","their","there","then","than","mother","father","brother","other","another","weather","together","either","neither","without","smooth","breathe"]);
+const PRON_SKIP=new Set(["the","with","of","if","for","from","all","will","really","please","are","or","your","for","her","girl","world"]);
 // 문장에서 연습할 단어 고르기: 소리마다 가장 긴 단어 하나씩 (작은 단어 the, for 같은 건 빼요), 최대 2개
 function pronFind(sentence){const ws=String(sentence).match(/[A-Za-z']+/g)||[],out=[];
-  for(const k of Object.keys(PRON)){const c=ws.filter(w=>w.length>2&&!PRON_SKIP.has(w.toLowerCase())&&PRON[k].re.test(w)&&!(k!=="th"&&/th/i.test(w)&&!PRON[k].re.test(w.replace(/th/ig,""))));
+  for(const k of Object.keys(PRON)){const c=ws.filter(w=>{const lw=w.toLowerCase();if(w.length<3||PRON_SKIP.has(lw)||!PRON[k].re.test(w))return false;
+      if(k==="dh")return PRON_DH.has(lw);if(PRON_DH.has(lw))return k!=="th"&&PRON[k].re.test(w.replace(/th/ig,""));
+      return !(k!=="th"&&/th/i.test(w)&&!PRON[k].re.test(w.replace(/th/ig,"")))});
     if(c.length)out.push({k,w:c.sort((a,b)=>b.length-a.length)[0]})}
-  const pri=["th","f","v","r","z","l"];return out.sort((a,b)=>pri.indexOf(a.k)-pri.indexOf(b.k)).slice(0,2)}
+  const pri=["th","f","v","r","z","l","dh"];return out.sort((a,b)=>pri.indexOf(a.k)-pri.indexOf(b.k)).slice(0,2)}
 function pronMark(w,k){const m=w.match(PRON[k].re);if(!m)return esc(w);let i=m.index,len=m[0].length;
   if(k==="r"||k==="l"){const j=w.toLowerCase().indexOf(k,i);i=j;len=1}
   return esc(w.slice(0,i))+'<b class="pk">'+esc(w.slice(i,i+len))+'</b>'+esc(w.slice(i+len))}
-function pronSvg(){return `<svg viewBox="0 0 240 170" class="mouth" aria-hidden="true">
+function pronSvg(pre="pm"){return `<svg viewBox="0 0 240 170" class="mouth" aria-hidden="true">
 <defs><clipPath id="pmClip"><path id="pmOpenC"/></clipPath>
 <linearGradient id="pmLip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e88a8a"/><stop offset="1" stop-color="#c95c66"/></linearGradient>
 <linearGradient id="pmTongue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9fb0"/><stop offset="1" stop-color="#e46f86"/></linearGradient></defs>
@@ -2000,8 +2022,8 @@ function pronSvg(){return `<svg viewBox="0 0 240 170" class="mouth" aria-hidden=
 <path id="pmUpLip" fill="url(#pmLip)"/>
 <g id="pmAir" stroke="#5b7cff" stroke-width="3" fill="none" stroke-linecap="round"><path d="M120 100 q8 10 0 22"/><path d="M104 102 q-4 12 -14 18"/><path d="M136 102 q4 12 14 18"/></g>
 <g id="pmBuzz" stroke="#ffb703" stroke-width="3" fill="none" stroke-linecap="round"><path d="M40 70 l8 6 -8 6 8 6 -8 6"/><path d="M200 70 l-8 6 8 6 -8 6 8 6"/></g>
-</svg>`}
-function pronDraw(p){const cx=120,cy=85,w=p.w,ou=p.ou,od=p.od,q=n=>n.toFixed(1),g=id=>document.getElementById(id);if(!g("pmOpen"))return;
+</svg>`.replace(/pm([A-Z])/g,pre+"$1")}
+function pronDraw(p,pre="pm"){const cx=120,cy=85,w=p.w,ou=p.ou,od=p.od,q=n=>n.toFixed(1),g=id=>document.getElementById(id.replace(/^pm/,pre));if(!g("pmOpen"))return;
   const open=`M${q(cx-w)} ${cy} Q${q(cx-w*.55)} ${q(cy-ou*1.25)} ${cx} ${q(cy-ou*1.15)} Q${q(cx+w*.55)} ${q(cy-ou*1.25)} ${q(cx+w)} ${cy} Q${q(cx+w*.5)} ${q(cy+od*1.35)} ${cx} ${q(cy+od*1.3)} Q${q(cx-w*.5)} ${q(cy+od*1.35)} ${q(cx-w)} ${cy}Z`;
   g("pmOpen").setAttribute("d",open);g("pmOpenC").setAttribute("d",open);
   const lt=13+(58-w)*.12;
@@ -2015,12 +2037,12 @@ function pronDraw(p){const cx=120,cy=85,w=p.w,ou=p.ou,od=p.od,q=n=>n.toFixed(1),
   g("pmAir").style.opacity=p.air;g("pmBuzz").style.opacity=p.buzz;
   g("pmBuzz").setAttribute("transform",p.buzz>0.5?`translate(${(Math.random()*2-1).toFixed(1)} 0)`:"");
   g("pmUpT").style.display=w<38?"none":"";g("pmLowT").style.display=w<38?"none":""}
-let pronRaf=0;
-function pronAnim(k,ms=2600){cancelAnimationFrame(pronRaf);const T=PRON[k].t,t0=performance.now(),ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const pronRafs={};
+function pronAnim(k,ms=2600,pre="pm",stepId="pronStep"){cancelAnimationFrame(pronRafs[pre]);const T=PRON[k].t,t0=performance.now(),ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
   const lerp=f=>{const o={};for(const key in PRON_N)o[key]=PRON_N[key]+((T[key]??PRON_N[key])-PRON_N[key])*f;return o};
   const step=now=>{const e=(now-t0)/ms;let f;if(e<.25)f=ease(e/.25);else if(e<.75)f=1;else if(e<1)f=1-ease((e-.75)/.25);else f=0;
-    pronDraw(lerp(f));const st=document.getElementById("pronStep");if(st)st.textContent=e<.25?"① 준비":e<.75?"② 이 모양 그대로 소리 내요":e<1?"③ 풀어요":"";
-    if(e<1.05)pronRaf=requestAnimationFrame(step)};pronRaf=requestAnimationFrame(step)}
+    pronDraw(lerp(f),pre);const st=document.getElementById(stepId);if(st)st.textContent=e<.25?"① 준비":e<.75?"② 이 모양 그대로 소리 내요":e<1?"③ 풀어요":"";
+    if(e<1.05)pronRafs[pre]=requestAnimationFrame(step)};pronRafs[pre]=requestAnimationFrame(step)}
 function pronOpen(list,i=0){
   if(G){listenCancelled=true;if(stopCurrent)stopCurrent()}stopSay();
   let ov=document.getElementById("pron");if(!ov){ov=document.createElement("div");ov.id="pron";document.body.appendChild(ov)}
@@ -2040,13 +2062,26 @@ function pronOpen(list,i=0){
   ov.querySelector("#pronX").onclick=()=>pronClose(false);ov.querySelector("#pronGo").onclick=()=>pronClose(true);
   log("발음 코치",{note:k+" "+w});setTimeout(()=>play(0.45),300);
 }
-function pronClose(go){const ov=document.getElementById("pron");if(!ov||ov.hidden)return false;cancelAnimationFrame(pronRaf);stopSay();ov.hidden=true;
+function pronClose(go){const ov=document.getElementById("pron");if(!ov||ov.hidden)return false;cancelAnimationFrame(pronRafs.pm);stopSay();ov.hidden=true;
   if(go&&G&&G.phase==="repeat"&&!G.busy){const t=++G.token;setTimeout(()=>{if(alive(t))runListen(t)},300)}return true}
-// 따라 말하기 화면에 어려운 소리가 있으면 '👄 th 소리 · teeth' 버튼을 보여줘요
-function pronHook(sentence){let row=document.getElementById("pronRow");
-  if(!row){row=document.createElement("div");row.id="pronRow";$("#q").insertAdjacentElement("afterend",row)}
-  const list=pronFind(sentence);row.innerHTML=list.map((x,j)=>`<button class="pchip" data-j="${j}">👄 ${esc(PRON[x.k].ko)} · ${pronMark(x.w,x.k)}</button>`).join("");
-  row.onclick=e=>{const b=e.target.closest(".pchip");if(b)pronOpen(list,+b.dataset.j)}}
+// 👄 입모양 가이드: #play 화면에 항상 보여요. F · V · TH 탭은 늘 있고, 문장에 맞는 소리가 저절로 골라져요.
+// 따라 말하기 때는 문장 속 단어(예: teeth)를, 질문 때는 답을 알려주지 않도록 예시 단어를 보여줘요. 그림을 누르면 크게 보며 소리도 들어요.
+const PRON_EX={th:"three",dh:"this",f:"five",v:"very",r:"red",l:"lion",z:"zoo"};
+const MG={sel:null,list:[],show:false};
+function pronHook(sentence,showWord=true){MG.list=pronFind(sentence);MG.show=showWord;
+  const top=MG.list.find(x=>["f","v","th","dh"].includes(x.k))||MG.list[0];MG.sel=top?top.k:(MG.sel||"f");mgRender()}
+function mgRender(){let box=document.getElementById("mouthGuide");
+  if(!box){box=document.createElement("div");box.id="mouthGuide";$("#ko").insertAdjacentElement("afterend",box)}
+  cancelAnimationFrame(pronRafs.mg);const k=MG.sel,P=PRON[k],hit=MG.list.find(x=>x.k===k),w=MG.show&&hit?hit.w:PRON_EX[k];
+  const tabs=[["f","F"],["v","V"],[MG.list.some(x=>x.k==="dh")&&!MG.list.some(x=>x.k==="th")?"dh":"th","TH"]];
+  MG.list.filter(x=>!["f","v","th","dh"].includes(x.k)).forEach(x=>tabs.push([x.k,x.k.toUpperCase()]));
+  box.innerHTML=`<div class="mgv">${pronSvg("mg")}</div>
+   <div class="mgt"><div class="mgr">${tabs.map(([kk,lb])=>`<button class="mgtab${(kk===k||(lb==="TH"&&/^d?th$|^dh$/.test(k)))?" on":""}${MG.list.some(x=>x.k===kk)?" hit":""}" data-k="${kk}">${lb}</button>`).join("")}</div>
+    <div class="mgh"><span class="mgb">👄 ${esc(P.ko)}</span><b class="mgw">${pronMark(w,k)}</b></div>
+    <p class="mgtip">${esc(P.tip)}</p><p class="mgno">⚠️ ${esc(P.no)}</p></div>`;
+  pronDraw(PRON_N,"mg");setTimeout(()=>{if(document.getElementById("mgOpen")&&MG.sel===k)pronAnim(k,2600,"mg","")},600);
+  box.onclick=e=>{const t=e.target.closest(".mgtab");if(t){MG.sel=t.dataset.k;mgRender();return}
+    if(e.target.closest(".mgv,.mgh")){const l=[{k,w}];MG.list.forEach(x=>{if(x.k!==k)l.push(x)});pronOpen(MG.show?l:[{k,w}],0)}}}
 /* ================= 👥 계정: 아이별 프로필 + 두 폰 기록 합치기(비공개 저장소) =================
    기록은 공개 voki 저장소가 아니라 비공개 저장소(기본 cometrojan/voki-data)의 profiles/<id>.json 에 저장해요.
    폰마다 자기가 쌓은 기록(코인·날짜별 시간)만 'devices.<폰id>'에 쓰고, 화면에는 모든 폰의 기록을 더해서 보여줘요. */
