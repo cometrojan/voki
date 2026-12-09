@@ -247,7 +247,6 @@ body.calling #deco{display:none}
 .tapcue{font-size:12px;color:#8a94a8;margin:16px 0 2px}
 .powerpill{margin:8px auto 0;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:9px 16px;background:linear-gradient(135deg,#1f2a44,#3a0ca3);color:#ffe08a;font:400 18px "Jua",sans-serif;box-shadow:0 3px 0 #0d1326}.powerpill b{color:#fff;font-size:20px}
 .gx{position:absolute;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}.gx svg,.gx img,.robot .gx img{position:static;width:100%;height:auto;display:block;overflow:visible;object-fit:fill}
-.robot.talk .gx-sword{animation:swordswing .5s ease-in-out infinite}@keyframes swordswing{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(-26deg)}}
 .gx .flame{animation:flame .35s ease-in-out infinite alternate;transform-origin:50% 0}
 @keyframes flame{to{opacity:.65;transform:scaleY(.8)}}
 #shop .shtop{display:flex;justify-content:space-between;align-items:center}
@@ -598,7 +597,7 @@ body.calling #deco{display:none}
 
 <script>
 {
-const APP_VER="18.0.2";
+const APP_VER="18.0.3";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1200,7 +1199,7 @@ async function transformOne(r){
 function transform(){robots(r=>{if(r.offsetParent)transformOne(r)})}
 /* 가끔 혼자 폴짝 뛰거나 몸을 흔들어요 */
 setInterval(()=>{if(RM)return;robots(r=>{if(r._busy||!r.offsetParent||r.classList.contains("talk")||r.classList.contains("listen")||Math.random()<.5)return;
-  const b=r.querySelector(".bot");if(!b)return;
+  const b=r; // 로봇과 장비가 함께 움직이도록 통째로 움직여요
   const k=Math.random()<.5?[{transform:"none"},{transform:"translateY(-16px) rotate(-3deg)",offset:.35},{transform:"translateY(0) scale(1.03,.97)",offset:.7},{transform:"none"}]:[{transform:"none"},{transform:"rotate(-4deg)"},{transform:"rotate(4deg)"},{transform:"none"}];
   b.animate(k,{duration:700,easing:"ease-in-out"})})},4500);
 function show(id){if(id==="home"&&pendingReload){location.reload();return}["home","play","result","story","book","call","shop"].forEach(s=>$("#"+s).hidden=s!==id);window.scrollTo(0,0)}
