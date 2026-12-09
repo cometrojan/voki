@@ -598,7 +598,7 @@ body.calling #deco{display:none}
 
 <script>
 {
-const APP_VER="18.0.1";
+const APP_VER="18.0.2";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2264,7 +2264,7 @@ function gearLayer(kind){gearState();const lv=level(S.total||0),u=++gearUid,eq=S
     front.push(`<div class="gx gx-shield" style="${box(A.lh[0]-X(w)/2,A.lh[1]-h*.72,w)}">${im(sh.id)}</div>`)}
   else if(sh){const w=19,h=w*100/80; // 팔뚝에 차요
     front.push(`<div class="gx gx-shield" style="${box(A.lh[0]-X(w)/2,A.lh[1]-h*.78,w)}">${gearSvg(sh,u+"sh")}</div>`)}
-  if(lv>=2){const w=12; // 리본 위쪽이 목에 걸려요
+  if(false){const w=12; // 메달은 로봇에 걸지 않아요 (사용자 요청, 18.0.2)
     front.push(`<div class="gx gx-medal" style="${box(A.neck[0]-X(w)/2,A.neck[1]-1,w)}">${medalSvg(lv,40)}</div>`)}
   return [`<div class="gearlayer gearback">${back.join("")}</div>`,`<div class="gearlayer">${front.join("")}</div>`]}
 function gearMount(sel){document.querySelectorAll(sel||"#homeRobot .robot,#playRobot .robot").forEach(r=>{r.querySelectorAll(".gearlayer").forEach(x=>x.remove());
