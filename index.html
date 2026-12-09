@@ -247,6 +247,7 @@ body.calling #deco{display:none}
 .tapcue{font-size:12px;color:#8a94a8;margin:16px 0 2px}
 .powerpill{margin:8px auto 0;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:9px 16px;background:linear-gradient(135deg,#1f2a44,#3a0ca3);color:#ffe08a;font:400 18px "Jua",sans-serif;box-shadow:0 3px 0 #0d1326}.powerpill b{color:#fff;font-size:20px}
 .gx{position:absolute;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}.gx svg,.gx img,.robot .gx img{position:static;width:100%;height:auto;display:block;overflow:visible;object-fit:fill}
+.robot.talk .gx-sword{animation:swordswing .5s ease-in-out infinite}@keyframes swordswing{0%,100%{transform:rotate(-16deg)}50%{transform:rotate(-26deg)}}
 .gx .flame{animation:flame .35s ease-in-out infinite alternate;transform-origin:50% 0}
 @keyframes flame{to{opacity:.65;transform:scaleY(.8)}}
 #shop .shtop{display:flex;justify-content:space-between;align-items:center}
@@ -597,7 +598,7 @@ body.calling #deco{display:none}
 
 <script>
 {
-const APP_VER="18.0";
+const APP_VER="18.0.1";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2248,7 +2249,7 @@ function gearLayer(kind){gearState();const lv=level(S.total||0),u=++gearUid,eq=S
   const box=(x,y,wH,extra="")=>`left:${x}%;top:${y}%;width:${X(wH)}%;${extra}`;
   const im=(id,k)=>`<img src="${GEAR_IMG[k||id]}" alt="">`;
   const sw=gearOf(eq.sword);if(sw&&GEAR_IMG[sw.id]){const h=46,w=h*GEAR_ASP[sw.id]; // Gemini 그림: 손잡이(위에서 86%)를 주먹 뒤에
-    back.push(`<div class="gx" style="${box(A.rh[0]-X(w)/2,A.rh[1]-h*.86,w,"transform:rotate(-16deg);transform-origin:50% 86%")}">${im(sw.id)}</div>`)}
+    back.push(`<div class="gx gx-sword" style="${box(A.rh[0]-X(w)/2,A.rh[1]-h*.86,w,"transform:rotate(-16deg);transform-origin:50% 86%")}">${im(sw.id)}</div>`)}
   else if(sw){const h=42,w=h*40/130; // 손잡이(위에서 85%)가 주먹에
     back.push(`<div class="gx" style="${box(A.rh[0]-X(w)/2,A.rh[1]-h*.85,w,"transform:rotate(-16deg);transform-origin:50% 85%")}">${gearSvg(sw,u+"sw")}</div>`)}
   const bl=gearOf(eq.blaster);if(bl&&GEAR_IMG[bl.id]){const w=40,h=w/GEAR_ASP[bl.id]; // 어깨 뒤에서 앞으로 겨눠요
