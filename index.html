@@ -621,7 +621,7 @@ body.ptestOn::before{content:"🧪 부모 테스트 모드";position:fixed;top:6
 
 <script>
 {
-const APP_VER="18.4.3";
+const APP_VER="18.4.4";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2074,6 +2074,7 @@ const PP_WORDS={f:["five","fish","fast","food","friend","coffee"],v:["very","van
  th:["three","thanks","think","teeth","bath","mouth"],dh:["this","that","they","mother","father","brother"],
  r:["red","run","rain","rabbit","rice","robot"],l:["lion","lemon","look","leg","play","blue"],z:["zoo","zebra","zero","zipper","lazy","buzz"]};
 let PP={k:"all",w:"",busy:false};
+const MOUTH_VID={dh:RES("media/mouth_dh.98497c51.mp4"),z:RES("media/mouth_z.5c615077.mp4"),r:RES("media/mouth_r.756edfc2.mp4"),l:RES("media/mouth_l.2315bf9a.mp4"),f:RES("media/mouth_f.477c9a18.mp4"),th:RES("media/mouth_th.92f69189.mp4")}; // 엄마가 보낸 소리별 입모양 애니메이션 (V는 사진)
 const MOUTH_ALL=RES("media/mouth_all.0bdce5df.mp4"); // 엄마가 보낸 입모양 변신 애니메이션 (V→F→TH→R→Z)
 // 엄마가 Gemini로 만든 입모양 사진 (TH 울림은 TH 사진을 같이 써요)
 const MOUTH_IMG={th:RES("img/mouth_th.d0df41fa.webp"),dh:RES("img/mouth_th.d0df41fa.webp"),f:RES("img/mouth_f.3d9ae5f6.webp"),v:RES("img/mouth_v.db3f9295.webp"),z:RES("img/mouth_z.ad1a44b9.webp"),l:RES("img/mouth_l.00c3b3d4.webp"),r:RES("img/mouth_r.4849440f.webp")};
@@ -2088,7 +2089,7 @@ function renderPron(){const {k,w}=PP;
   const P=PRON[k],done=ppDone().w;
   $("#ppBody").innerHTML=`<div class="pptabs">${PP_TABS.map(([kk,lb])=>`<button class="pptab${kk===k?" on":""}" data-k="${kk}">${lb}</button>`).join("")}</div>
    <p class="pword">${pronMark(w,k)}</p>
-   <div class="pstage${MOUTH_IMG[k]?" photo":""}" id="ppStage">${MOUTH_IMG[k]?`<img class="mouthimg" src="${MOUTH_IMG[k]}" alt="">`:pronSvg("pp")}<span id="ppStep"></span></div>
+   <div class="pstage${MOUTH_IMG[k]||MOUTH_VID[k]?" photo":""}" id="ppStage">${MOUTH_VID[k]?`<video class="mouthimg" src="${MOUTH_VID[k]}" autoplay loop muted playsinline></video>`:MOUTH_IMG[k]?`<img class="mouthimg" src="${MOUTH_IMG[k]}" alt="">`:pronSvg("pp")}<span id="ppStep"></span></div>
    <p class="ptip">${esc(P.tip)}</p><p class="pno">⚠️ ${esc(P.no)}</p>
    <div class="ppwords">${PP_WORDS[k].map(x=>`<button class="ppw${x===w?" on":""}" data-w="${x}">${done.includes(k+":"+x)?"✅ ":""}${pronMark(x,k)}</button>`).join("")}</div>
    <div class="prow"><button class="btn blue" id="ppSlow">🐢 천천히 듣기</button><button class="btn ghost" id="ppNorm">🔊 한 번 더</button></div>
