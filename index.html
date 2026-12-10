@@ -621,7 +621,7 @@ body.ptestOn::before{content:"🧪 부모 테스트 모드";position:fixed;top:6
 
 <script>
 {
-const APP_VER="18.4.1";
+const APP_VER="18.4.2";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2074,8 +2074,8 @@ const PP_WORDS={f:["five","fish","fast","food","friend","coffee"],v:["very","van
  th:["three","thanks","think","teeth","bath","mouth"],dh:["this","that","they","mother","father","brother"],
  r:["red","run","rain","rabbit","rice","robot"],l:["lion","lemon","look","leg","play","blue"],z:["zoo","zebra","zero","zipper","lazy","buzz"]};
 let PP={k:"f",w:"five",busy:false};
-// 엄마가 Gemini로 만든 입모양 사진 (R·L·Z는 사진이 없어서 움직이는 그림을 써요)
-const MOUTH_IMG={th:RES("img/mouth_th.d0df41fa.webp"),dh:RES("img/mouth_th.d0df41fa.webp"),f:RES("img/mouth_f.3d9ae5f6.webp"),v:RES("img/mouth_v.db3f9295.webp")};
+// 엄마가 Gemini로 만든 입모양 사진 (TH 울림은 TH 사진을 같이 써요)
+const MOUTH_IMG={th:RES("img/mouth_th.d0df41fa.webp"),dh:RES("img/mouth_th.d0df41fa.webp"),f:RES("img/mouth_f.3d9ae5f6.webp"),v:RES("img/mouth_v.db3f9295.webp"),z:RES("img/mouth_z.ad1a44b9.webp"),l:RES("img/mouth_l.00c3b3d4.webp"),r:RES("img/mouth_r.4849440f.webp")};
 function ppDone(){const d=today();if(!S.pronDay||S.pronDay.d!==d)S.pronDay={d,w:[]};return S.pronDay}
 function openPron(){stopSay();PP.busy=false;renderPron();show("pronp")}
 function renderPron(){const {k,w}=PP,P=PRON[k],done=ppDone().w;
