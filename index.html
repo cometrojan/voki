@@ -50,6 +50,7 @@ h1,h2,h3,.btn,.big,.coinbar,.q,.top{font-family:"Jua","Gowun Dodum",sans-serif;f
 .robot.listen .bot{animation:listenglow 1s infinite}
 @keyframes listenglow{50%{filter:drop-shadow(0 0 14px #29e6ff) drop-shadow(0 6px 8px rgba(10,20,50,.35))}}
 .stagebadge{display:inline-block;background:#fff;border-radius:99px;padding:2px 12px;font-family:"Jua",sans-serif;font-size:16px;box-shadow:0 2px 0 var(--line)}
+.homebots{padding:10px 12px}.hbrow{display:flex;gap:8px;overflow-x:auto;margin-top:6px;padding-bottom:2px}.hbrow .char{flex:0 0 84px;padding:4px 2px}.hbrow .char .robot{width:72px;height:88px}.hbrow .char b{font-size:14px}
 .chars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
 .char{background:#f4f8fd;border:3px solid transparent;border-radius:16px;padding:6px 4px;text-align:center;cursor:pointer;font:inherit;color:inherit}
 .char.sel{border-color:var(--blue);background:#e8f1ff}
@@ -186,6 +187,8 @@ body.dark .fb.good,body.dark .fb.warn,body.dark .fb.bad{color:#fff}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(58,134,255,.55)}100%{box-shadow:0 0 0 26px rgba(58,134,255,0)}}
 .micl{font-family:"Jua",sans-serif;font-size:20px;color:var(--mute);text-align:center;min-height:30px}
 .micl.now{color:var(--blue)}
+.asktag{display:inline-block;margin:8px auto 0;background:#fff3cd;border:2px solid #ffc94d;color:#7a4b00;border-radius:14px;padding:4px 12px;font:400 18px "Jua",sans-serif}.asktag b{color:#e8590c}
+.bubble.rep .asktag{display:none}
 .pop{position:fixed;left:50%;top:38%;transform:translate(-50%,0);font-family:"Jua",sans-serif;font-size:42px;color:#c98a00;text-shadow:0 2px 0 #fff;pointer-events:none;animation:up 1.2s forwards;z-index:9;white-space:nowrap}
 @keyframes up{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-90px) scale(1)}}
 .stars{font-size:28px;letter-spacing:4px;min-height:10px}
@@ -302,6 +305,7 @@ body.ptestOn::before{content:"🧪 부모 테스트 모드";position:fixed;top:6
     <button class="powerpill" id="shopBtn">⚡ POWER <b id="hPower">0</b> · 🛠️ 로봇 강화</button>
     <p class="mute" id="hello" style="margin:2px 0 0"></p>
   </div>
+  <div class="card homebots" id="homeBots"><h3 style="margin:0">🤖 내 로봇</h3><div class="hbrow" id="hbRow"></div></div>
   <div class="profbar" id="profBar" hidden></div>
   <div class="warnbox" id="warn" hidden></div>
   <button class="btn bigbtn" id="bookBtn" style="background:#3a0ca3;color:#fff">📘 영어책 공부 <small style="font-size:.65em">· Unit 1</small></button>
@@ -501,6 +505,7 @@ body.ptestOn::before{content:"🧪 부모 테스트 모드";position:fixed;top:6
       <div class="pic" id="pic"></div>
       <div class="q" id="q"></div>
       <div class="qko" id="qko"></div>
+      <div class="asktag" id="askTag" hidden>🙋 질문이에요! 따라 하지 말고 <b>대답</b>해요</div>
       <div class="ko" id="ko" hidden></div>
       <div class="row" style="justify-content:center;margin-top:8px">
         <button class="btn ghost small" id="listenBtn">🔊 다시 듣기</button>
@@ -625,7 +630,7 @@ body.ptestOn::before{content:"🧪 부모 테스트 모드";position:fixed;top:6
 
 <script>
 {
-const APP_VER="19.1";
+const APP_VER="19.2";
 /* ================= 기본 ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1146,7 +1151,7 @@ let stopCurrent=null;
 // 말하는 중에는 들린 단어를 보여주지 않아요 (잘못 들은 말이 아이를 헷갈리게 해요). 기록에만 남겨요
 function onHeard(t){if(!t)return;if(G&&G.phase==="repeat"&&G.item){paintRep(gotOf(G.item,t));return}$("#said").innerHTML=`<span class="w n">듣고 있어요…</span>`}
 let quietReady=false;
-function onReady(){$("#micl").className="micl now";if(quietReady){$("#micl").textContent="";return}$("#micl").textContent="지금 말해요!";beep()}
+function onReady(){$("#micl").className="micl now";if(quietReady){$("#micl").textContent="";return}$("#micl").textContent=(typeof isAsk==="function"&&isAsk())?"대답해요! 🙋":"지금 말해요!";beep()}
 function listenNative(bias,idleMs){
   return new Promise(res=>{
     let last="",ended=false,idle=null;
@@ -1323,7 +1328,7 @@ function renderHome(){
   for(let i=1;i<=last;i++){const ds=dayStr(new Date(y,m,i));cal+=`<div class="${S.stamps[ds]?"on":""} ${ds===today()?"today":""}">${S.stamps[ds]?"":i}</div>`}
   $("#hCal").innerHTML=cal;
   $("#hStages").innerHTML=STAGES.map((sg,i)=>`<div class="${i>k?"lock":""} ${i===k?"cur":""}"><b>${i>k?"❔":sg.e}</b>Day ${sg.d}</div>`).join("");
-  const hc=$("#hChars");hc.innerHTML="";CHARS.forEach(c=>hc.appendChild(charCard(c,{sel:c.id===curChar().id,lock:!charOpen(c)})));MYSTERY.forEach(n=>hc.insertAdjacentHTML("beforeend",`<div class="char lock mystery"><div class="mq">❔</div><b>🔒 ???</b><span class="mute">🪙 ${n}</span></div>`));
+  const hc=$("#hChars");hc.innerHTML="";CHARS.forEach(c=>hc.appendChild(charCard(c,{sel:c.id===curChar().id,lock:!charOpen(c)})));try{const hb=$("#hbRow");if(hb){hb.innerHTML="";CHARS.filter(charOpen).forEach(c=>{const d=charCard(c,{sel:c.id===curChar().id});const sp=d.querySelector("span");if(sp)sp.remove();hb.appendChild(d)})}}catch(e){}MYSTERY.forEach(n=>hc.insertAdjacentHTML("beforeend",`<div class="char lock mystery"><div class="mq">❔</div><b>🔒 ???</b><span class="mute">🪙 ${n}</span></div>`));
   const nc=CHARS.find(c=>!charOpen(c));$("#hCharNext").textContent=nc?"코인 "+(nc.need-t)+"개 더 모으면 새 친구 '"+nc.n+"' 등장! 눌러서 친구를 바꿔요.":"모든 로봇 친구를 모았어요! 👑";
   $("#hBgs").innerHTML=BGS.map(b=>`<span class="${t>=b.need?"on":""} ${b===curBg()?"cur":""}">${t>=b.need?"":"🔒 "}${esc(b.n)}${t>=b.need?"":" 🪙"+b.need}</span>`).join("");
   {const top=level(S.total),ls=[];for(let l=2;l<=top;l++)ls.push(l);$("#hStickers").innerHTML=ls.length?ls.map(medalCard).join(""):'<span class="empty">아직 없어요. 코인 100개를 모으면 첫 메달!</span>'}
@@ -1459,7 +1464,9 @@ function setUI({mode,pic,q,sub="",hint="",said="",fb="",fbc="",help=true,next=fa
   $("#ko").textContent=hint;$("#ko").hidden=true;$("#koBtn").hidden=!hint;$("#said").innerHTML=said;$("#saidKo").textContent="";
   $("#fb").textContent=fb;$("#fb").className="fb "+fbc;
   $("#helpBtn").hidden=!help;$("#nextBtn").hidden=!next;$("#stars").textContent=stars;
+  try{const a=isAsk(),t=$("#askTag");t.hidden=!a;if(a)t.innerHTML=(/\?/.test(q)?"🙋 질문이에요! ":"🙋 ")+"따라 하지 말고 <b>대답</b>해요"}catch(e){}
 }
+function isAsk(){const it=G&&G.item;return !!(it&&G.phase==="answer"&&!it.mission&&!it.drill&&!it.rep&&!it.sayKo)}
 function micIdle(msg){$("#mic").classList.remove("on");robots(r=>r.classList.remove("listen"));$("#micl").className=msg?"micl":"micl idle";$("#micl").textContent=msg||"↻ 눌러서 다시 말하기"}
 const alive=tok=>G&&G.token===tok;
 async function nextItem(){
@@ -1545,8 +1552,8 @@ async function doAnswer(tok){
   micIdle(" ");
   const clean=r.alts.map(a=>stripEcho(it,a)).filter(Boolean);
   if(r.alts.length&&!clean.length){log("질문 따라 함",{id:it.id,heard:r.alts[0]});G.busy=false;
-    $("#fb").className="fb warn";$("#fb").textContent="그건 로봇의 질문이야! 대장의 대답을 말해 줘 🙂";
-    const t2=++G.token;await sleep(1800);if(alive(t2))autoListen(t2,300);return}
+    $("#fb").className="fb warn";$("#fb").textContent="질문을 따라 했어요! 🙋 이번엔 대답해요";
+    const t2=++G.token;try{await say("따라 하지 말고, 대답해 봐요!",1,"ko-KR")}catch(e){}await sleep(400);if(alive(t2))autoListen(t2,300);return}
   const c=choose(it,clean);
   // 대답 대신 "I don't know" / "Can you say that again?"를 영어로 말해도 칭찬해요
   if(c.v!=="good"&&clean.length){const n=" "+norm(clean[0])+" ";
@@ -1970,6 +1977,7 @@ $("#opBtn").onclick=()=>{$("#ops").hidden=!$("#ops").hidden;if(!$("#ops").hidden
 $("#opList").addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(b)startGame("op",OPS.find(s=>s.id===b.dataset.o))});
 $("#talkBtn").onclick=()=>{$("#scenes").hidden=!$("#scenes").hidden;if(!$("#scenes").hidden)$("#scenes").scrollIntoView({behavior:"smooth"})};
 $("#sceneList").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b)startGame("talk",SCENES.find(s=>s.id===b.dataset.s))});
+$("#hbRow").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const c=CHARS.find(x=>x.id===b.dataset.c);if(!c||!charOpen(c))return;S.char=c.id;S.chAt=Date.now();save();mountRobots();renderHome();ding(1)});
 $("#hChars").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const c=CHARS.find(x=>x.id===b.dataset.c);if(!c||!charOpen(c))return;S.char=c.id;S.chAt=Date.now();save();mountRobots();renderHome();ding(1)});
 $("#againBtn").onclick=()=>startGame(lastGame.mode,lastGame.scene);
 $("#homeBtn").onclick=()=>{if(lastGame.scene&&lastGame.scene.usec){openBook(lastGame.scene.unit);return}renderHome();show("home");setupIntro()};
@@ -2881,7 +2889,7 @@ renderPhrasebook();
 
 
 
-/* ===== 보완 v3: 친구 진도 · 코인 상점 · 부모 목표 선물 · F45 가족 도전 ===== */
+/* ===== 보완 v3: 친구 진도 · 코인 상점 · 부모 목표 선물 · 운동 가족 도전 ===== */
 try{
 const v3st=document.createElement("style");v3st.textContent=`
 .v3row{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid #e5edf7;padding:9px 0;flex-wrap:wrap}
@@ -3155,10 +3163,10 @@ goalParent.querySelector("#glAdd").onclick=()=>{
   goalParent.querySelector("#glMsg").textContent="추가했어요 ✓";renderGoals();
 };
 
-/* ---------- 4. F45 마일스톤 가족 도전 ---------- */
-let f45=v3get("voki_f45",null);
+/* ---------- 4. 운동 마일스톤 가족 도전 ---------- */
+let f45=v3get("voki_f45",null);try{if(f45&&Array.isArray(f45.milestones))f45.milestones.forEach(m=>{if(m&&typeof m.text==="string")m.text=m.text.replace(/F45|프사오/gi,"운동")})}catch(e){}
 if(!f45||!Array.isArray(f45.milestones)){
-  f45={milestones:[{id:v3id(),text:"(예시) 아빠 F45 출석 100회 달성",date:"",emoji:"💪",example:true,
+  f45={milestones:[{id:v3id(),text:"(예시) 아빠 운동 출석 100회 달성",date:"",emoji:"💪",example:true,
     missionText:"오늘의 수업 5회 완료하기",missionType:"lessons",missionTarget:5,bonus:50,
     baseLessons:lessonsDone(),baseSpoken:spokenTotal(),done:false}],medals:[]};
   v3set("voki_f45",f45);
@@ -3173,12 +3181,12 @@ const MISSION_LABEL={lessons:"오늘의 수업(회)",spoken:"말한 문장(개)"
 const f45Child=document.createElement("div");f45Child.className="card";f45Child.id="f45Card";
 f45Child.innerHTML=`<h3 style="margin:0">💪 아빠와 함께 도전</h3><div id="f45ChildBody"></div>`;
 const f45Parent=document.createElement("details");f45Parent.className="card";f45Parent.id="f45Parent";f45Parent.open=true;
-f45Parent.innerHTML=`<summary>💪 F45 마일스톤 · 가족 도전 (부모님)</summary>
-<p class="mute" style="margin:4px 0">아빠의 F45 기록(출석·챌린지·대회 등)을 적고 아이 미션과 짝지어 주세요. 아이가 미션을 끝내면 보너스 코인과 가족 메달을 받아요.</p>
+f45Parent.innerHTML=`<summary>💪 운동 마일스톤 · 가족 도전 (부모님)</summary>
+<p class="mute" style="margin:4px 0">아빠의 운동 기록(출석·챌린지·대회 등)을 적고 아이 미션과 짝지어 주세요. 아이가 미션을 끝내면 보너스 코인과 가족 메달을 받아요.</p>
 <div id="f45ParentList"></div>
 <h3 style="margin:14px 0 4px" id="f45FormT">마일스톤 추가</h3>
 <div class="v3form">
-<label>F45 마일스톤</label><input id="f45Text" placeholder="예: F45 출석 500회 달성">
+<label>운동 마일스톤</label><input id="f45Text" placeholder="예: 운동 출석 500회 달성">
 <div class="cols"><div><label>날짜 (선택)</label><input id="f45Date" type="date"></div>
 <div><label>그림 (이모지)</label><input id="f45Emoji" placeholder="🏆"></div></div>
 <label>아이 미션 설명</label><input id="f45Mission" placeholder="예: 오늘의 수업 10회 완료하기">
@@ -3278,7 +3286,7 @@ setInterval(()=>{
 }catch(e){try{console.warn("보완 v3 오류",e)}catch(_){}}
 
 
-/* ===== 보완 v4: 엄마 충전·결재함·순위 자극·성향·스마트워치·F45 마일리지·칭찬·캐릭터 선택/진화 ===== */
+/* ===== 보완 v4: 엄마 충전·결재함·순위 자극·성향·스마트워치·운동 마일리지·칭찬·캐릭터 선택/진화 ===== */
 try{
 const v4st=document.createElement("style");v4st.textContent=`
 .v4chiprow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
@@ -3652,8 +3660,8 @@ function checkGoalNotify(){
   }catch(e){}
 }
 
-/* ---------- 프사오 마일리지 ---------- */
-let mileage=v4get("voki_mileage",{workouts:[]});
+/* ---------- 운동 마일리지 ---------- */
+let mileage=v4get("voki_mileage",{workouts:[]});try{(mileage.workouts||[]).forEach(w=>{if(w&&typeof w.type==="string")w.type=w.type.replace(/F45|프사오/gi,"운동")})}catch(e){}
 const MILE_STEPS=[[100,"가족 간식 파티 🍪"],[300,"공원 소풍 🌳"],[500,"작은 장난감 선물 🧸"],[1000,"가족 외식·특별 체험 🎉"]];
 const mileageTotals=()=>{
   const f45pts=mileage.workouts.reduce((a,w)=>a+(+w.points||10),0);
@@ -3661,23 +3669,23 @@ const mileageTotals=()=>{
   return{f45pts,lessonPts,total:f45pts+lessonPts};
 };
 const mileageCard=document.createElement("details");mileageCard.className="card";mileageCard.id="mileageCard";mileageCard.open=true;
-mileageCard.innerHTML=`<summary>🏃 프사오 마일리지 (가족)</summary><div id="mileageBody"></div>
-<h3 style="margin:12px 0 4px">F45 운동 기록하기</h3>
+mileageCard.innerHTML=`<summary>🏃 가족 운동 마일리지</summary><div id="mileageBody"></div>
+<h3 style="margin:12px 0 4px">운동 기록하기</h3>
 <div class="v3form"><div class="cols">
 <div><label>날짜</label><input id="milDate" type="date"></div>
-<div><label>종류</label><select id="milType"><option>F45 수업</option><option>챌린지</option><option>러닝</option><option>기타 운동</option></select></div></div></div>
+<div><label>종류</label><select id="milType"><option>운동 수업</option><option>챌린지</option><option>러닝</option><option>기타 운동</option></select></div></div></div>
 <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn blue small" id="milAdd">+ 기록 (10 마일리지)</button><span class="mute" id="milMsg"></span></div>`;
 const mileageChild=document.createElement("div");mileageChild.className="card";mileageChild.id="mileageChild";
 function renderMileage(){
   const t=mileageTotals();
   const next=MILE_STEPS.find(s=>t.total<s[0]);
   const unlocked=MILE_STEPS.filter(s=>t.total>=s[0]);
-  const html=`<p style="margin:6px 0">🏃 가족 마일리지 <b>${t.total}</b>점 <span class="mute">(F45 ${t.f45pts}점 · 아이 수업 ${t.lessonPts}점, 수업 1회=5점)</span></p>
+  const html=`<p style="margin:6px 0">🏃 가족 마일리지 <b>${t.total}</b>점 <span class="mute">(운동 ${t.f45pts}점 · 아이 수업 ${t.lessonPts}점, 수업 1회=5점)</span></p>
   <div class="v3bar"><i style="width:${next?Math.min(100,Math.round(t.total/next[0]*100)):100}%"></i></div>
   <p class="mute" style="margin:4px 0">${next?`다음 보상까지 ${next[0]-t.total}점 · ${next[0]}점 달성 시 ${next[1]} 추천`:"모든 마일리지 보상을 열었어요! 👑"}</p>
   ${unlocked.length?`<p style="margin:4px 0">🎁 열린 가족 보상: ${unlocked.map(s=>`${s[0]}점 ${s[1]}`).join(" · ")}</p>`:""}`;
   const body=$("#mileageBody");
-  if(body)body.innerHTML=html+(mileage.workouts.length?`<p class="mute" style="font-size:14px">최근 운동: ${mileage.workouts.slice(-5).reverse().map(w=>`${esc(w.date)} ${esc(w.type)} +${w.points}`).join("<br>")}</p>`:`<p class="mute">아직 F45 기록이 없어요. 운동한 날 기록해 보세요!</p>`);
+  if(body)body.innerHTML=html+(mileage.workouts.length?`<p class="mute" style="font-size:14px">최근 운동: ${mileage.workouts.slice(-5).reverse().map(w=>`${esc(w.date)} ${esc(w.type)} +${w.points}`).join("<br>")}</p>`:`<p class="mute">아직 운동 기록이 없어요. 운동한 날 기록해 보세요!</p>`);
   mileageChild.innerHTML=`<h3 style="margin:0">🏃 가족 마일리지</h3>${html}`;
   const dEl=mileageCard.querySelector("#milDate");if(dEl&&!dEl.value)dEl.value=today();
 }
@@ -3686,7 +3694,7 @@ mileageCard.querySelector("#milAdd").onclick=()=>{
   const type=mileageCard.querySelector("#milType").value;
   mileage.workouts.push({id:v4id(),date,type,points:10,at:Date.now()});
   v4set("voki_mileage",mileage);
-  try{log("F45 마일리지",{note:date+" "+type+" +10"})}catch(e){}
+  try{log("운동 마일리지",{note:date+" "+type+" +10"})}catch(e){}
   mileageCard.querySelector("#milMsg").textContent="기록했어요 +10점 🏃";
   renderMileage();
 };
